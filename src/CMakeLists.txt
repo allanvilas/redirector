@@ -36,6 +36,7 @@ configure_file(config.hpp.in ${PROJECT_BINARY_DIR}/src/config.hpp)
 set(netfilter_SOURCES
     content_rule.cpp
     content_ruleset.cpp
+    ini_parser.cpp
     logger.cpp
     main.cpp
     utip_client.cpp
@@ -46,6 +47,7 @@ set(netfilter_HEADERS
     config.hpp
     content_rule.hpp
     content_ruleset.hpp
+    ini_parser.hpp
     logger.hpp
     message_client_helper.hpp
     processed_access.hpp
