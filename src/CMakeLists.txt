@@ -34,9 +34,10 @@ set(REDIRECTOR_VERSION_STRING "1.0.0 (nfe3)")
 configure_file(config.hpp.in ${PROJECT_BINARY_DIR}/src/config.hpp)
 
 set(netfilter_SOURCES
+    config_manager.cpp
+    config_reader.cpp
     content_rule.cpp
     content_ruleset.cpp
-    ini_parser.cpp
     logger.cpp
     main.cpp
     utip_client.cpp
@@ -45,9 +46,10 @@ set(netfilter_SOURCES
 set(netfilter_HEADERS
     client.hpp
     config.hpp
+    config_manager.cpp
+    config_reader.cpp
     content_rule.hpp
     content_ruleset.hpp
-    ini_parser.hpp
     logger.hpp
     message_client_helper.hpp
     processed_access.hpp

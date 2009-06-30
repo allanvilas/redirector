@@ -9,6 +9,7 @@
 # include <getopt.h>
 #endif
 
+#include "config_manager.hpp"
 #include "content_ruleset.hpp"
 #include "logger.hpp"
 #include "processed_access.hpp"
@@ -21,6 +22,7 @@ Usage: netfilter [args]\n\
 Arguments:\n\
 \n\
   -V          Display version information\n\
+  -c <file>   Use <file> as the configuration file\n\
   -h          Display this usage information message\n\
   -k          Parse the rules file\n\
   -r <file>   Use <file> as the rules file\n" << std::endl;
@@ -28,17 +30,22 @@ Arguments:\n\
 
 int main(int argc, char **argv)
 {
+    std::string config_file = DEFAULT_CONFIG_FILE;
     std::string rules_file = DEFAULT_RULES_FILE;
     bool parse_only = false;
 
     // Parse the command line arguments
     int c;
-    while ((c = getopt(argc, argv, "Vhkr:")) != -1) {
+    while ((c = getopt(argc, argv, "Vc:hkr:")) != -1) {
         switch (c)
         {
             case 'V':
                 std::cout << REDIRECTOR_VERSION_STRING << std::endl;
                 return EXIT_SUCCESS;
+
+            case 'c':
+                config_file = optarg;
+                break;
 
             case 'h':
                 show_usage(std::cout);
@@ -55,6 +62,17 @@ int main(int argc, char **argv)
             default:
                 show_usage(std::cerr);
                 return EXIT_FAILURE;
+        }
+    }
+
+    // Oarse the config file
+    if (!parse_only) {
+        try {
+            g_config_manager.load(config_file);
+        }
+        catch (std::exception &e) {
+            LOG_ERR("FATAL: %s", e.what());
+            return EXIT_FAILURE;
         }
     }
 

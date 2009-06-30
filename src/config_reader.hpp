@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <string>
 
-class ini_parser
+class config_reader
 {
     public:
         void load(const std::string &filename);
@@ -23,7 +23,7 @@ class ini_parser
 };
 
 template<typename T>
-inline bool ini_parser::get(T &out, const std::string &name)
+inline bool config_reader::get(T &out, const std::string &name)
 {
     std::map<std::string, std::string>::const_iterator it(values_.find(name));
     if (it == values_.end())
@@ -39,7 +39,7 @@ inline bool ini_parser::get(T &out, const std::string &name)
 }
 
 template<>
-inline bool ini_parser::get<bool>(bool &out, const std::string &name)
+inline bool config_reader::get<bool>(bool &out, const std::string &name)
 {
     std::map<std::string, std::string>::iterator it(values_.find(name));
     if (it == values_.end())

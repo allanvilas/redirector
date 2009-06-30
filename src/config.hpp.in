@@ -3,7 +3,8 @@
 
 #cmakedefine HAVE_GETOPT_H
 
-#define DEFAULT_RULES_FILE "/var/db/netfilter/rules.ndb"
+#define DEFAULT_CONFIG_FILE "/var/etc/netfilter/redirector.conf"
+#define DEFAULT_RULES_FILE "/var/etc/netfilter/rules.conf"
 
 #define DEFAULT_RECV_BUFFER_LEN 1024
 #define DEFAULT_TIMEOUT_SECS 10
@@ -11,6 +12,9 @@
 #define REDIRECTOR_VERSION_STRING "@REDIRECTOR_VERSION_STRING@"
 #define REDIRECTOR_SYSLOG_IDENT "redirector"
 
+#define INTERFACE_PORT 43981
+
+#define UTIP_PORT 8848
 #define UTIP_RECV_BUFFER_LEN 256
 #define UTIP_TIMEOUT_SECS DEFAULT_TIMEOUT_SECS
 

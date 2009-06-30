@@ -1,0 +1,52 @@
+#include <boost/lexical_cast.hpp>
+#include <stdexcept>
+#include <string>
+
+#include "config.hpp"
+#include "config_manager.hpp"
+#include "config_reader.hpp"
+
+config_manager g_config_manager;
+
+void config_manager::load(const std::string &filename)
+{
+    config_reader cr;
+    cr.load(filename);
+
+    std::string interface_address;
+    cr.get<std::string>(interface_address, "servername");
+    if (interface_address.empty())
+        interface_address = "127.0.0.1";
+    parse_address(interface_address, interface_endpoint_, INTERFACE_PORT);
+
+    std::string utip_address;
+    cr.get<std::string>(utip_address, "dcagent");
+    if (utip_address.empty() || utip_address == "none") {
+        using_utip_ = false;
+    }
+    else {
+        using_utip_ = true;
+        parse_address(utip_address, utip_endpoint_, UTIP_PORT);
+    }
+
+    cr.get<std::string>(block_page_, "blockpage");
+    if (block_page_.empty())
+        throw std::runtime_error("The block page was not defined");
+}
+
+void config_manager::parse_address(std::string &address,
+        boost::asio::ip::tcp::endpoint &endpoint,
+        unsigned short default_port)
+{
+    std::string::size_type colon = address.find(':');
+    if (colon == std::string::npos || colon == address.size() - 1) {
+        endpoint.address(boost::asio::ip::address_v4::from_string(address));
+        endpoint.port(default_port);
+    }
+    else {
+        endpoint.address(boost::asio::ip::address_v4::from_string(
+                    address.substr(0, colon)));
+        endpoint.port(boost::lexical_cast<unsigned short>(
+                    address.substr(colon + 1)));
+    }
+}

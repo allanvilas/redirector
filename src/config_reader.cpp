@@ -4,19 +4,21 @@
 #include <stdexcept>
 #include <string>
 
-#include "ini_parser.hpp"
+#include "config_reader.hpp"
 
-void ini_parser::throw_error_at_line(size_t linecnt, const std::string &msg)
+void config_reader::throw_error_at_line(size_t linecnt, const std::string &msg)
 {
     throw std::runtime_error(msg + " at line "
             + boost::lexical_cast<std::string>(linecnt));
 }
 
-void ini_parser::load(const std::string &filename)
+void config_reader::load(const std::string &filename)
 {
     std::ifstream f(filename.c_str());
-    if (!f.is_open())
-        throw(std::runtime_error("Unable to open file for reading"));
+    if (!f.is_open()) {
+        throw std::runtime_error("Unable to open the configuration file");
+        return;
+    }
 
     std::string line, section;
     size_t linecnt = 0;
@@ -27,7 +29,7 @@ void ini_parser::load(const std::string &filename)
         if (line.empty() || line[0] == ';')
             continue;
 
-        std::string::size_type separator = line.find('=');
+        std::string::size_type separator = line.find(' ');
         if (separator == std::string::npos || separator == 0
                 || separator == line.size() - 1)
             throw_error_at_line(linecnt);
