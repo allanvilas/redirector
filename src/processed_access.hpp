@@ -14,6 +14,9 @@ class processed_access
         const std::string &get_src_user() const;
         const std::string &get_src_group() const;
 
+        void set_src_user(const std::string &user);
+        void set_src_group(const std::string &group);
+
     private:
         std::string url_;
         boost::asio::ip::address_v4 src_address_;
@@ -62,6 +65,16 @@ inline const std::string &processed_access::get_src_user() const
 inline const std::string &processed_access::get_src_group() const
 {
     return src_group_;
+}
+
+inline void processed_access::set_src_user(const std::string &user)
+{
+    src_user_ = user;
+}
+
+inline void processed_access::set_src_group(const std::string &group)
+{
+    src_group_ = group;
 }
 
 #endif

@@ -10,7 +10,7 @@
 class subnet_content_rule : public content_rule
 {
     public:
-        subnet_content_rule(std::list<std::string> &args);
+        explicit subnet_content_rule(std::list<std::string> &args);
 
         void load(std::list<std::string> &args);
         bool matches(const processed_access &pa);
