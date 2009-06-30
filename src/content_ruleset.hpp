@@ -1,0 +1,32 @@
+#ifndef CONTENT_RULESET_HPP
+#define CONTENT_RULESET_HPP
+
+#include <boost/noncopyable.hpp>
+#include <list>
+#include <string>
+
+#include "rules/default_content_rule.hpp"
+#include "rules/ip_content_rule.hpp"
+#include "rules/range_content_rule.hpp"
+#include "rules/subnet_content_rule.hpp"
+#include "processed_access.hpp"
+
+class content_ruleset : private boost::noncopyable
+{
+    public:
+        void load(const std::string &filename);
+        void evaluate(const processed_access &pa);
+
+    private:
+        std::list<default_content_rule> default_list_;
+        std::list<ip_content_rule> ip_list_;
+        std::list<range_content_rule> range_list_;
+        std::list<subnet_content_rule> subnet_list_;
+
+        void create_rule(const std::string &type,
+                std::list<std::string> &args);
+
+        void tokenize(std::string &line, std::list<std::string> &tokens);
+};
+
+#endif

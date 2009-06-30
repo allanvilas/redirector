@@ -1,0 +1,77 @@
+#include <boost/lexical_cast.hpp>
+#include <fstream>
+#include <list>
+#include <string>
+#include <stdexcept>
+
+#include "rules/default_content_rule.hpp"
+#include "rules/ip_content_rule.hpp"
+#include "rules/range_content_rule.hpp"
+#include "rules/subnet_content_rule.hpp"
+#include "content_rule.hpp"
+#include "content_ruleset.hpp"
+
+void content_ruleset::load(const std::string &filename)
+{
+    std::ifstream f(filename.c_str());
+    if (!f.is_open())
+        throw std::runtime_error("Unable to open "
+                + filename + " for reading");
+
+    // Parse the configuration file and create the appropriate rules
+    int line_number = 0;
+    std::string line;
+    while (std::getline(f, line)) {
+        ++line_number;
+
+        std::list<std::string> args;
+        tokenize(line, args);
+        if (args.empty() || args.front() == "#")
+            continue;
+
+        std::string type(args.front());
+        args.pop_front();
+
+        try {
+            create_rule(type, args);
+        }
+        catch (std::exception &e) {
+            std::string err("Error parsing rules file at line ");
+            err += boost::lexical_cast<std::string>(line_number) + ": ";
+            err += e.what();
+            throw std::runtime_error(err);
+        }
+    }
+}
+
+void content_ruleset::create_rule(const std::string &type,
+        std::list<std::string> &args)
+{
+    if (type == "DEFAULT")
+        default_list_.push_back(default_content_rule(args));
+    else if (type == "IP")
+        ip_list_.push_back(ip_content_rule(args));
+    else if (type == "NET")
+        subnet_list_.push_back(subnet_content_rule(args));
+    else if (type == "RANGE")
+        range_list_.push_back(range_content_rule(args));
+    else
+        throw std::runtime_error("Unknown content rule type");
+}
+
+void content_ruleset::tokenize(std::string &line, std::list<std::string> &args)
+{
+    std::string::size_type pos;
+    while ((pos = line.find(' ')) != std::string::npos) {
+        if (pos > 0)
+            args.push_back(line.substr(0, pos));
+        line = line.substr(pos + 1);
+    }
+    if (!line.empty())
+        args.push_back(line);
+}
+
+void content_ruleset::evaluate(const processed_access &pa)
+{
+    content_rule::fetch_reference_time();
+}

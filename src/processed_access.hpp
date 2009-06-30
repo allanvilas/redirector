@@ -1,0 +1,67 @@
+#ifndef ACCESS_HPP
+#define ACCESS_HPP
+
+#include <boost/asio.hpp>
+#include <string>
+
+class processed_access
+{
+    public:
+        processed_access(const std::string &line);
+
+        const std::string &get_url() const;
+        const boost::asio::ip::address_v4 &get_src_address() const;
+        const std::string &get_src_user() const;
+        const std::string &get_src_group() const;
+
+    private:
+        std::string url_;
+        boost::asio::ip::address_v4 src_address_;
+        std::string src_user_;
+        std::string src_group_;
+};
+
+inline processed_access::processed_access(const std::string &line)
+{
+    // TODO Use utip to fill non-specified user names and groups
+
+    std::string::size_type space = line.find(' ');
+    url_ = line.substr(0, space);
+
+    std::string::size_type slash = line.find('/', space + 1);
+    src_address_ = boost::asio::ip::address_v4::from_string(
+            line.substr(space + 1, slash - space - 1));
+
+    space = line.find(' ', slash + 1);
+    src_user_ = line.substr(slash + 1, space - slash - 1);
+    if (src_user_ == "-")
+        src_user_.erase();
+
+    std::string::size_type space2 = line.find(' ', space + 1);
+    src_group_ = line.substr(space + 1, space2 - space - 1);
+    if (src_group_ == "-")
+        src_group_.erase();
+}
+
+inline const std::string &processed_access::get_url() const
+{
+    return url_;
+}
+
+inline const boost::asio::ip::address_v4
+    &processed_access::get_src_address() const
+{
+    return src_address_;
+}
+
+inline const std::string &processed_access::get_src_user() const
+{
+    return src_user_;
+}
+
+inline const std::string &processed_access::get_src_group() const
+{
+    return src_group_;
+}
+
+#endif

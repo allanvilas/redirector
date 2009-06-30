@@ -1,0 +1,11 @@
+#ifndef CONFIG_HPP
+#define CONFIG_HPP
+
+#cmakedefine HAVE_GETOPT_H
+
+#define DEFAULT_RULES_FILE "/var/db/netfilter/rules.ndb"
+
+#define REDIRECTOR_VERSION_STRING "@REDIRECTOR_VERSION_STRING@"
+#define REDIRECTOR_SYSLOG_IDENT "redirector"
+
+#endif

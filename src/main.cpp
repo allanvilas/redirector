@@ -1,0 +1,91 @@
+#include <cstdlib>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+#include "config.hpp"
+
+#ifdef HAVE_GETOPT_H
+# include <getopt.h>
+#endif
+
+#include "content_ruleset.hpp"
+#include "logger.hpp"
+#include "processed_access.hpp"
+
+static void show_usage(std::ostream &out)
+{
+    out << "\
+Usage: netfilter [args]\n\
+\n\
+Arguments:\n\
+\n\
+  -V          Display version information\n\
+  -h          Display this usage information message\n\
+  -k          Parse the rules file\n\
+  -r <file>   Use <file> as the rules file\n" << std::endl;
+}
+
+int main(int argc, char **argv)
+{
+    std::string rules_file = DEFAULT_RULES_FILE;
+    bool parse_only = false;
+
+    // Parse the command line arguments
+    int c;
+    while ((c = getopt(argc, argv, "Vhkr:")) != -1) {
+        switch (c)
+        {
+            case 'V':
+                std::cout << REDIRECTOR_VERSION_STRING << std::endl;
+                return EXIT_SUCCESS;
+
+            case 'h':
+                show_usage(std::cout);
+                return EXIT_SUCCESS;
+
+            case 'k':
+                parse_only = true;
+                break;
+
+            case 'r':
+                rules_file = optarg;
+                break;
+
+            default:
+                show_usage(std::cerr);
+                return EXIT_FAILURE;
+        }
+    }
+
+    // Parse the rules file
+    content_ruleset ruleset;
+    try {
+        ruleset.load(rules_file);
+    }
+    catch (std::exception &e) {
+        if (parse_only)
+            std::cout << e.what() << std::endl;
+        else
+            LOG_ERR("FATAL: %s", e.what());
+        return EXIT_FAILURE;
+    }
+    if (parse_only) {
+        std::cout << "Rules file syntax is correct." << std::endl;
+        return EXIT_SUCCESS;
+    }
+
+    // Evaluate the requests from standard input
+    std::string line;
+    while (std::getline(std::cin, line)) {
+        try {
+            processed_access pa(line);
+            ruleset.evaluate(pa);
+        }
+        catch (std::exception &e) {
+            LOG_WARN("Error handling request: %s", e.what());
+        }
+    }
+
+    return EXIT_SUCCESS;
+}

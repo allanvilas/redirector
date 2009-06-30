@@ -1,0 +1,56 @@
+include(CheckFunctionExists)
+include(CheckIncludeFile)
+include(CheckLibraryExists)
+
+if(CMAKE_COMPILER_IS_GNUCXX)
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Werror -pipe")
+    set(CMAKE_CXX_FLAGS_RELEASE
+        "${CMAKE_CXX_FLAGS_RELEASE} -fomit-frame-pointer -O3")
+    set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -ggdb")
+endif(CMAKE_COMPILER_IS_GNUCXX)
+
+set(Boost_USE_STATIC_LIBS ON)
+find_package(Boost 1.35.0 COMPONENTS system thread REQUIRED)
+
+CHECK_INCLUDE_FILE(getopt.h HAVE_GETOPT_H)
+CHECK_FUNCTION_EXISTS(getopt HAVE_GETOPT)
+if(NOT HAVE_GETOPT)
+    message(FATAL_ERROR "This platform does not support getopt")
+endif(NOT HAVE_GETOPT)
+
+CHECK_LIBRARY_EXISTS(pthread pthread_create "" LIBPTHREAD_EXISTS)
+if(LIBPTHREAD_EXISTS)
+    set(ADDITIONAL_LIBRARIES ${ADDITIONAL_LIBRARIES} pthread)
+endif(LIBPTHREAD_EXISTS)
+
+include_directories(${Boost_INCLUDE_DIRS}
+                    ${PROJECT_SOURCE_DIR}/src
+                    ${PROJECT_BINARY_DIR}/src)
+
+link_directories(${Boost_LIBRARY_DIRS})
+
+set(REDIRECTOR_VERSION_STRING "1.0.0 (nfe3)")
+
+configure_file(config.hpp.in ${PROJECT_BINARY_DIR}/src/config.hpp)
+
+set(netfilter_SOURCES
+    content_rule.cpp
+    content_ruleset.cpp
+    logger.cpp
+    main.cpp
+    rules/subnet_content_rule.cpp)
+
+set(netfilter_HEADERS
+    config.hpp
+    content_rule.hpp
+    content_ruleset.hpp
+    logger.hpp
+    processed_access.hpp
+    rules/default_content_rule.hpp
+    rules/ip_content_rule.hpp
+    rules/range_content_rule.hpp
+    rules/subnet_content_rule.hpp)
+
+add_executable(netfilter ${netfilter_SOURCES} ${netfilter_HEADERS})
+
+target_link_libraries(netfilter ${Boost_LIBRARIES} ${ADDITIONAL_LIBRARIES})

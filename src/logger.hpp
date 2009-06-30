@@ -1,0 +1,30 @@
+#ifndef LOGGER_HPP
+#define LOGGER_HPP
+
+#include <boost/thread/mutex.hpp>
+#include <boost/noncopyable.hpp>
+#include <cstdarg>
+
+#define LOG_INFO(...) g_logger.log_info(__VA_ARGS__)
+#define LOG_WARN(...) g_logger.log_warn(__VA_ARGS__)
+#define LOG_ERR(...) g_logger.log_error(__VA_ARGS__)
+
+class logger : private boost::noncopyable
+{
+    public:
+        logger();
+        ~logger();
+
+        void log_info(const char *fmt, ...);
+        void log_warn(const char *fmt, ...);
+        void log_error(const char *fmt, ...);
+
+    private:
+        boost::mutex mutex_;
+
+        void log(int level, const char *fmt, va_list ap);
+};
+
+extern logger g_logger;
+
+#endif
