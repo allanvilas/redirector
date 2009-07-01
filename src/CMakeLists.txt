@@ -48,6 +48,7 @@ set(netfilter_HEADERS
     config.hpp
     config_manager.cpp
     config_reader.cpp
+    connection_manager.hpp
     content_rule.hpp
     content_ruleset.hpp
     logger.hpp

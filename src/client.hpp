@@ -47,9 +47,9 @@ class client : private boost::noncopyable
                 const boost::system::error_code &error,
                 size_t bytes_transferred) = 0;
         virtual void write_callback(
-                const boost::system::error_code &error);
+                const boost::system::error_code &error) = 0;
         virtual void timer_callback(
-                const boost::system::error_code &error);
+                const boost::system::error_code &error) = 0;
 };
 
 template<class T, size_t buffer_len, int timeout_secs>
@@ -128,32 +128,6 @@ inline void client<T, buffer_len, timeout_secs>::call_write_callback(
 {
     timer_.cancel();
     write_callback(error);
-}
-
-template<class T, size_t buffer_len, int timeout_secs>
-inline void client<T, buffer_len, timeout_secs>::write_callback(
-        const boost::system::error_code &error)
-{
-    if (error) {
-        LOG_WARN("Write error: %s", error.message().c_str());
-        close();
-    }
-
-    read();
-}
-
-template<class T, size_t buffer_len, int timeout_secs>
-inline void client<T, buffer_len, timeout_secs>::timer_callback(
-        const boost::system::error_code &error)
-{
-    if (error == boost::asio::error::operation_aborted)
-        return;
-    else if (error == boost::asio::error::timed_out)
-        LOG_WARN("Connection timed out");
-    else
-        LOG_WARN("Timer error: %s", error.message().c_str());
-
-    close();
 }
 
 #endif
