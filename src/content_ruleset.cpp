@@ -5,9 +5,11 @@
 #include <stdexcept>
 
 #include "rules/default_content_rule.hpp"
+#include "rules/group_content_rule.hpp"
 #include "rules/ip_content_rule.hpp"
 #include "rules/range_content_rule.hpp"
 #include "rules/subnet_content_rule.hpp"
+#include "rules/user_content_rule.hpp"
 #include "content_rule.hpp"
 #include "content_ruleset.hpp"
 
@@ -55,6 +57,10 @@ void content_ruleset::create_rule(const std::string &type,
         subnet_list_.push_back(subnet_content_rule(args));
     else if (type == "RANGE")
         range_list_.push_back(range_content_rule(args));
+    else if (type == "USER")
+        user_list_.push_back(user_content_rule(args));
+    else if (type == "GROUP")
+        group_list_.push_back(group_content_rule(args));
     else
         throw std::runtime_error("Unknown content rule type");
 }

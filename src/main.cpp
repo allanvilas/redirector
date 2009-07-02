@@ -65,7 +65,7 @@ int main(int argc, char **argv)
         }
     }
 
-    // Oarse the config file
+    // Parse the config file
     if (!parse_only) {
         try {
             g_config_manager.load(config_file);

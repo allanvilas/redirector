@@ -10,6 +10,9 @@ class config_manager : private boost::noncopyable
     public:
         void load(const std::string &filename);
 
+        const boost::asio::ip::tcp::endpoint &get_interface_endpoint() const;
+        const boost::asio::ip::tcp::endpoint &get_utip_endpoint() const;
+
     private:
         bool using_utip_;
         boost::asio::ip::tcp::endpoint interface_endpoint_, utip_endpoint_;
@@ -21,5 +24,17 @@ class config_manager : private boost::noncopyable
 };
 
 extern config_manager g_config_manager;
+
+inline const boost::asio::ip::tcp::endpoint
+&config_manager::get_interface_endpoint() const
+{
+    return interface_endpoint_;
+}
+
+inline const boost::asio::ip::tcp::endpoint
+&config_manager::get_utip_endpoint() const
+{
+    return utip_endpoint_;
+}
 
 #endif
