@@ -26,8 +26,6 @@ class processed_access
 
 inline processed_access::processed_access(const std::string &line)
 {
-    // TODO Use utip to fill non-specified user names and groups
-
     std::string::size_type space = line.find(' ');
     url_ = line.substr(0, space);
 

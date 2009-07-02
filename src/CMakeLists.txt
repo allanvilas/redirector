@@ -40,6 +40,8 @@ set(netfilter_SOURCES
     content_ruleset.cpp
     logger.cpp
     main.cpp
+    tcp_client.cpp
+    utip_client.cpp
     rules/subnet_content_rule.cpp)
 
 set(netfilter_HEADERS
@@ -50,7 +52,8 @@ set(netfilter_HEADERS
     content_ruleset.hpp
     logger.hpp
     processed_access.hpp
-    shared_buffer.hpp
+    tcp_client.hpp
+    utip_client.hpp
     rules/default_content_rule.hpp
     rules/ip_content_rule.hpp
     rules/range_content_rule.hpp

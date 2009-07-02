@@ -13,6 +13,8 @@ class config_manager : private boost::noncopyable
         const boost::asio::ip::tcp::endpoint &get_interface_endpoint() const;
         const boost::asio::ip::tcp::endpoint &get_utip_endpoint() const;
 
+        inline bool is_using_utip() const;
+
     private:
         bool using_utip_;
         boost::asio::ip::tcp::endpoint interface_endpoint_, utip_endpoint_;
@@ -35,6 +37,11 @@ inline const boost::asio::ip::tcp::endpoint
 &config_manager::get_utip_endpoint() const
 {
     return utip_endpoint_;
+}
+
+inline bool config_manager::is_using_utip() const
+{
+    return using_utip_;
 }
 
 #endif

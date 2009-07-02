@@ -71,7 +71,8 @@ int main(int argc, char **argv)
             g_config_manager.load(config_file);
         }
         catch (std::exception &e) {
-            LOG_ERR("FATAL: %s", e.what());
+            LOG_ERR("FATAL: Error loading %s: %s",
+                    config_file.c_str(), e.what());
             return EXIT_FAILURE;
         }
     }
@@ -85,7 +86,7 @@ int main(int argc, char **argv)
         if (parse_only)
             std::cout << e.what() << std::endl;
         else
-            LOG_ERR("FATAL: %s", e.what());
+            LOG_ERR("FATAL: Error loading %s", rules_file.c_str(), e.what());
         return EXIT_FAILURE;
     }
     if (parse_only) {

@@ -3,6 +3,7 @@
 
 #include <boost/noncopyable.hpp>
 #include <list>
+#include <memory>
 #include <string>
 
 #include "rules/default_content_rule.hpp"
@@ -12,14 +13,19 @@
 #include "rules/subnet_content_rule.hpp"
 #include "rules/user_content_rule.hpp"
 #include "processed_access.hpp"
+#include "utip_client.hpp"
 
 class content_ruleset : private boost::noncopyable
 {
     public:
+        content_ruleset();
+
         void load(const std::string &filename);
-        void evaluate(const processed_access &pa);
+        void evaluate(processed_access &pa);
 
     private:
+        std::auto_ptr<utip_client> utip_;
+
         std::list<default_content_rule> default_list_;
         std::list<group_content_rule> group_list_;
         std::list<ip_content_rule> ip_list_;

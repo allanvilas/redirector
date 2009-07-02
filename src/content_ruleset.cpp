@@ -10,11 +10,20 @@
 #include "rules/range_content_rule.hpp"
 #include "rules/subnet_content_rule.hpp"
 #include "rules/user_content_rule.hpp"
+#include "config_manager.hpp"
 #include "content_rule.hpp"
 #include "content_ruleset.hpp"
+#include "utip_client.hpp"
+
+content_ruleset::content_ruleset()
+{
+    if (g_config_manager.is_using_utip())
+        utip_.reset(new utip_client(g_config_manager.get_utip_endpoint()));
+}
 
 void content_ruleset::load(const std::string &filename)
 {
+    // Open the configuration file
     std::ifstream f(filename.c_str());
     if (!f.is_open())
         throw std::runtime_error("Unable to open "
@@ -77,7 +86,10 @@ void content_ruleset::tokenize(std::string &line, std::list<std::string> &args)
         args.push_back(line);
 }
 
-void content_ruleset::evaluate(const processed_access &pa)
+void content_ruleset::evaluate(processed_access &pa)
 {
+    if (utip_.get())
+        utip_->resolve(pa);
+
     content_rule::fetch_reference_time();
 }
