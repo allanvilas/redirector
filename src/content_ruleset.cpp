@@ -37,7 +37,7 @@ void content_ruleset::load(const std::string &filename)
 
         std::list<std::string> args;
         tokenize(line, args);
-        if (args.empty() || args.front() == "#")
+        if (args.empty() || args.front()[0] == '#')
             continue;
 
         std::string type(args.front());
