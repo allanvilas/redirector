@@ -12,6 +12,7 @@
 #include "rules/range_content_rule.hpp"
 #include "rules/subnet_content_rule.hpp"
 #include "rules/user_content_rule.hpp"
+#include "groups_manager.hpp"
 #include "processed_access.hpp"
 #include "utip_client.hpp"
 
@@ -21,10 +22,13 @@ class content_ruleset : private boost::noncopyable
         content_ruleset();
 
         void load(const std::string &filename);
+        void load_groups(const std::string &filename);
+
         void evaluate(processed_access &pa);
 
     private:
         std::auto_ptr<utip_client> utip_;
+        groups_manager groups_;
 
         std::list<default_content_rule> default_list_;
         std::list<group_content_rule> group_list_;
@@ -38,5 +42,10 @@ class content_ruleset : private boost::noncopyable
 
         void tokenize(std::string &line, std::list<std::string> &tokens);
 };
+
+inline void content_ruleset::load_groups(const std::string &filename)
+{
+    groups_.load(filename);
+}
 
 #endif

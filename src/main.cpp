@@ -23,6 +23,7 @@ Arguments:\n\
 \n\
   -V          Display version information\n\
   -c <file>   Use <file> as the configuration file\n\
+  -g <file>   Use <file> as the groups file\n\
   -h          Display this usage information message\n\
   -k          Parse the rules file\n\
   -r <file>   Use <file> as the rules file\n" << std::endl;
@@ -32,11 +33,12 @@ int main(int argc, char **argv)
 {
     std::string config_file = DEFAULT_CONFIG_FILE;
     std::string rules_file = DEFAULT_RULES_FILE;
+    std::string groups_file = DEFAULT_GROUPS_FILE;
     bool parse_only = false;
 
     // Parse the command line arguments
     int c;
-    while ((c = getopt(argc, argv, "Vc:hkr:")) != -1) {
+    while ((c = getopt(argc, argv, "Vc:g:hkr:")) != -1) {
         switch (c)
         {
             case 'V':
@@ -45,6 +47,10 @@ int main(int argc, char **argv)
 
             case 'c':
                 config_file = optarg;
+                break;
+
+            case 'g':
+                groups_file = optarg;
                 break;
 
             case 'h':
@@ -92,6 +98,15 @@ int main(int argc, char **argv)
     if (parse_only) {
         std::cout << "Rules file syntax is correct." << std::endl;
         return EXIT_SUCCESS;
+    }
+
+    // Load the groups
+    try {
+        ruleset.load_groups(groups_file);
+    }
+    catch (std::exception &e) {
+        LOG_ERR("FATAL: Error loading %s: %s", groups_file.c_str(), e.what());
+        return EXIT_FAILURE;
     }
 
     // Evaluate the requests from standard input

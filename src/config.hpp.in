@@ -5,6 +5,7 @@
 
 #define DEFAULT_CONFIG_FILE "/var/etc/netfilter/redirector.conf"
 #define DEFAULT_RULES_FILE "/var/etc/netfilter/rules.conf"
+#define DEFAULT_GROUPS_FILE "/var/etc/netfilter/groups.conf"
 
 #define DEFAULT_RECV_BUFFER_LEN 1024
 #define DEFAULT_TIMEOUT_SECS 10

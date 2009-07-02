@@ -38,6 +38,7 @@ set(netfilter_SOURCES
     config_reader.cpp
     content_rule.cpp
     content_ruleset.cpp
+    groups_manager.cpp
     logger.cpp
     main.cpp
     tcp_client.cpp
@@ -50,6 +51,7 @@ set(netfilter_HEADERS
     config_reader.cpp
     content_rule.hpp
     content_ruleset.hpp
+    groups_manager.hpp
     logger.hpp
     processed_access.hpp
     tcp_client.hpp
