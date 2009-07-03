@@ -26,8 +26,6 @@ void content_rule::parse_base_specs(const std::string &val)
 
 void content_rule::parse_custom_specs(const std::string &val)
 {
-    for (int i = 0; i < NUM_CUSTOM_LISTS; ++i)
-        allowed_custom_[i] = blocked_custom_[i] = false;
     if (val.empty() || val == "X")
         return;
 
@@ -39,9 +37,9 @@ void content_rule::parse_custom_specs(const std::string &val)
             if (idx < 0 || idx > NUM_CUSTOM_LISTS)
                 throw std::runtime_error("Custom list index out of range");
             if (c == 'P')
-                allowed_custom_[idx] = true;
+                allowed_custom_.set(idx);
             else
-                blocked_custom_[idx] = true;
+                blocked_custom_.set(idx);
         }
         else {
             last_number += c;

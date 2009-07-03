@@ -25,6 +25,8 @@ interface_client::interface_client(
 interface_client::result_t interface_client::check(const std::string &url,
         const content_rule &rule, std::string &base_res)
 {
+    // TODO Check for extension block
+
     optional_ec_t ec;
 
     // Try to connect if we aren't connected already
@@ -37,15 +39,18 @@ interface_client::result_t interface_client::check(const std::string &url,
     }
 
     // Prepare the write buffer
-    if (buffer_.size() < url.size() + 9)
-        buffer_.resize(url.size() + 9);
-    std::copy(rule.base_cats_.cats_.begin(), rule.base_cats_.cats_.end(),
+    const interface_categories::cat_array_t &cats
+        = rule.get_base_cats().get_cats();
+    if (buffer_.size() < url.size() + cats.size() + 1)
+        buffer_.resize(url.size() + cats.size() + 1);
+    std::copy(rule.get_base_cats().get_cats().begin(),
+            rule.get_base_cats().get_cats().end(),
             buffer_.begin());
-    std::copy(url.begin(), url.end(), buffer_.begin() + 8);
-    buffer_[url.size() + 8] = '\n';
+    std::copy(url.begin(), url.end(), buffer_.begin() + cats.size());
+    buffer_[url.size() + cats.size()] = '\n';
 
     // Write the categories and the URL, followed by the terminator
-    write(ec, boost::asio::buffer(&buffer_[0], url.size() + 9));
+    write(ec, boost::asio::buffer(&buffer_[0], url.size() + cats.size() + 1));
     if (ec && *ec) {
         LOG_WARN("Interface write error: %s", ec->message().c_str());
         disconnect();
@@ -75,7 +80,9 @@ interface_client::result_t interface_client::check(const std::string &url,
     }
 
     // Now we need exactly 86 bytes for the protocol
-    else if (streambuf_.size() != 86) {
+    else if (streambuf_.size() != 4 + 2
+            + content_rule::NUM_CUSTOM_LISTS / 4
+            + interface_categories::NUM_SELECTABLE_CATEGORIES / 4) {
         disconnect();
         return COMMUNICATION_ERROR;
     }
@@ -86,18 +93,22 @@ interface_client::result_t interface_client::check(const std::string &url,
     in.read(res, 4);
     getline(in, base_res, '*');
     getline(in, custom_res, '\v');
-    if (base_res.size() != 16 || custom_res.size() != 64) {
+    if (base_res.size() != interface_categories::NUM_SELECTABLE_CATEGORIES / 4
+            || custom_res.size() != content_rule::NUM_CUSTOM_LISTS / 4) {
         LOG_WARN("Interface protocol mismatch");
         disconnect();
         return COMMUNICATION_ERROR;
     }
 
-    // If it's blocked, there's nothing to do
-    if (res[0] == 'B' && res[1] == 'L' && res[2] == 'O' && res[3] == 'Q')
+    // TODO Check the custom lists
+
+    // If it's blocked, check the allowed custom lists
+    if (res[0] == 'B' && res[1] == 'L' && res[2] == 'O' && res[3] == 'Q') {
         return BLOCKED;
+    }
 
-    // Check the custom lists
-    // TODO
-
-    return ALLOWED;
+    // Otherwise check the blocked custom lists
+    else {
+        return ALLOWED;
+    }
 }
