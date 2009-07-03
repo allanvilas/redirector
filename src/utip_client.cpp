@@ -10,7 +10,7 @@
 #include "utip_client.hpp"
 
 utip_client::utip_client(const boost::asio::ip::tcp::endpoint &endpoint)
-    : tcp_client(0, UTIP_TIMEOUT_SECS)
+    : tcp_client(UTIP_RECV_BUFFER_LEN, UTIP_TIMEOUT_SECS)
 {
     optional_ec_t ec;
     connect(ec, endpoint);
@@ -37,7 +37,7 @@ void utip_client::resolve(processed_access &pa)
         return;
     }
 
-    read(ec);
+    read(ec, '\0');
     if (ec && *ec) {
         LOG_WARN("Utip read error: %s", ec->message().c_str());
         disconnect();
@@ -47,6 +47,9 @@ void utip_client::resolve(processed_access &pa)
     std::istream in(&streambuf_);
     std::string user;
     in >> user;
-    if (!user.empty() && user != "-")
-        pa.set_src_user(user);
+    if (!user.empty()) {
+        user = user.substr(0, user.size() - 1);
+        if (!user.empty() && user != "-")
+            pa.set_src_user(user);
+    }
 }
