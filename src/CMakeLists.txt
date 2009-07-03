@@ -47,14 +47,15 @@ set(netfilter_SOURCES
 
 set(netfilter_HEADERS
     config.hpp
-    config_manager.cpp
-    config_reader.cpp
+    config_manager.hpp
+    config_reader.hpp
     content_rule.hpp
     content_ruleset.hpp
     groups_manager.hpp
     logger.hpp
     processed_access.hpp
     tcp_client.hpp
+    tokenizer.hpp
     utip_client.hpp
     rules/default_content_rule.hpp
     rules/ip_content_rule.hpp

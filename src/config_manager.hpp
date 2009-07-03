@@ -3,6 +3,7 @@
 
 #include <boost/asio.hpp>
 #include <boost/noncopyable.hpp>
+#include <list>
 #include <string>
 
 class config_manager : private boost::noncopyable
@@ -13,12 +14,18 @@ class config_manager : private boost::noncopyable
         const boost::asio::ip::tcp::endpoint &get_interface_endpoint() const;
         const boost::asio::ip::tcp::endpoint &get_utip_endpoint() const;
 
+        const std::string &get_block_page() const;
+        const std::string &get_license_page() const;
+
         inline bool is_using_utip() const;
+
+        const std::list<std::string> &get_license_prefixes() const;
 
     private:
         bool using_utip_;
         boost::asio::ip::tcp::endpoint interface_endpoint_, utip_endpoint_;
-        std::string block_page_;
+        std::string block_page_, license_page_;
+        std::list<std::string> license_prefixes_;
 
         void parse_address(std::string &address,
                 boost::asio::ip::tcp::endpoint &endpoint,
@@ -42,6 +49,22 @@ inline const boost::asio::ip::tcp::endpoint
 inline bool config_manager::is_using_utip() const
 {
     return using_utip_;
+}
+
+inline const std::string &config_manager::get_block_page() const
+{
+    return block_page_;
+}
+
+inline const std::string &config_manager::get_license_page() const
+{
+    return license_page_;
+}
+
+inline const std::list<std::string>
+&config_manager::get_license_prefixes() const
+{
+    return license_prefixes_;
 }
 
 #endif

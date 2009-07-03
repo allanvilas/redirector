@@ -5,6 +5,8 @@
 #include "config.hpp"
 #include "config_manager.hpp"
 #include "config_reader.hpp"
+#include "logger.hpp"
+#include "tokenizer.hpp"
 
 config_manager g_config_manager;
 
@@ -32,6 +34,16 @@ void config_manager::load(const std::string &filename)
     cr.get<std::string>(block_page_, "blockpage");
     if (block_page_.empty())
         throw std::runtime_error("The block page was not defined");
+
+    cr.get<std::string>(license_page_, "licensepage");
+    if (license_page_.empty()) {
+        LOG_WARN("The license page was not defined, using the block page");
+        license_page_ = block_page_;
+    }
+
+    std::string prefixes;
+    cr.get<std::string>(prefixes, "licenseprefixes");
+    tokenizer::tokenize(prefixes, license_prefixes_);
 }
 
 void config_manager::parse_address(std::string &address,

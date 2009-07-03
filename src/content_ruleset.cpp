@@ -1,5 +1,9 @@
+#include <boost/algorithm/string.hpp>
+#include <boost/foreach.hpp>
 #include <boost/lexical_cast.hpp>
+#include <cstdio>
 #include <fstream>
+#include <iostream>
 #include <list>
 #include <string>
 #include <stdexcept>
@@ -13,6 +17,7 @@
 #include "config_manager.hpp"
 #include "content_rule.hpp"
 #include "content_ruleset.hpp"
+#include "tokenizer.hpp"
 #include "utip_client.hpp"
 
 content_ruleset::content_ruleset()
@@ -36,7 +41,7 @@ void content_ruleset::load(const std::string &filename)
         ++line_number;
 
         std::list<std::string> args;
-        tokenize(line, args);
+        tokenizer::tokenize(line, args);
         if (args.empty() || args.front()[0] == '#')
             continue;
 
@@ -74,16 +79,23 @@ void content_ruleset::create_rule(const std::string &type,
         throw std::runtime_error("Unknown content rule type");
 }
 
-void content_ruleset::tokenize(std::string &line, std::list<std::string> &args)
+inline void content_ruleset::send_allow()
 {
-    std::string::size_type pos;
-    while ((pos = line.find(' ')) != std::string::npos) {
-        if (pos > 0)
-            args.push_back(line.substr(0, pos));
-        line = line.substr(pos + 1);
+    putchar('\n');
+    fflush(stdout);
+}
+
+void content_ruleset::send_license_expired(const processed_access &pa)
+{
+    BOOST_FOREACH(const std::string &prefix,
+            g_config_manager.get_license_prefixes()) {
+        if (boost::algorithm::starts_with(prefix, pa.get_url())) {
+            send_allow();
+            return;
+        }
     }
-    if (!line.empty())
-        args.push_back(line);
+
+    std::cout << g_config_manager.get_license_page() << std::endl;
 }
 
 void content_ruleset::evaluate(processed_access &pa)
