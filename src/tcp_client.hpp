@@ -24,6 +24,11 @@ class tcp_client : private boost::noncopyable
         void disconnect();
 
         void read(optional_ec_t &ec, char delim = '\n');
+
+        void write(optional_ec_t &ec,
+                const boost::asio::const_buffers_1 &buffer);
+        void write(optional_ec_t &ec,
+                const boost::asio::mutable_buffers_1 &buffer);
         void write(optional_ec_t &ec, const std::string &str);
 
     private:
@@ -43,6 +48,18 @@ class tcp_client : private boost::noncopyable
 inline bool tcp_client::is_connected() const
 {
     return socket_.is_open();
+}
+
+inline void tcp_client::write(tcp_client::optional_ec_t &ec,
+        const boost::asio::mutable_buffers_1 &buffer)
+{
+    write(ec, boost::asio::const_buffers_1(buffer));
+}
+
+inline void tcp_client::write(tcp_client::optional_ec_t &ec,
+        const std::string &str)
+{
+    write(ec, boost::asio::buffer(str.c_str(), str.size()));
 }
 
 #endif

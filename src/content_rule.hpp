@@ -4,7 +4,10 @@
 #include <list>
 #include <string>
 
+#include "interface_categories.hpp"
 #include "processed_access.hpp"
+
+class interface_client;
 
 class content_rule
 {
@@ -25,7 +28,7 @@ class content_rule
     private:
         static const int NUM_CUSTOM_LISTS = 256;
 
-        std::string base_bitset_;
+        interface_categories base_cats_;
 
         static int reference_day_, reference_time_;
         bool time_spec_enabled_;
@@ -39,6 +42,8 @@ class content_rule
         void parse_time_specs(const std::string &val);
 
         int hexdec(const std::string &val);
+
+    friend class interface_client;
 };
 
 inline bool content_rule::is_active() const

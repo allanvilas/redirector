@@ -64,11 +64,11 @@ void tcp_client::read(tcp_client::optional_ec_t &ec, char delim)
     run_io(ec);
 }
 
-void tcp_client::write(tcp_client::optional_ec_t &ec, const std::string &str)
+void tcp_client::write(tcp_client::optional_ec_t &ec,
+        const boost::asio::const_buffers_1 &buffer)
 {
     ec = boost::none;
-    boost::asio::async_write(socket_,
-            boost::asio::buffer(str.c_str(), str.size()),
+    boost::asio::async_write(socket_, buffer,
             boost::bind(&tcp_client::set_error_code,
                 this, boost::ref(ec), boost::asio::placeholders::error));
     run_io(ec);

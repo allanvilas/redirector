@@ -17,10 +17,12 @@
 #include "config_manager.hpp"
 #include "content_rule.hpp"
 #include "content_ruleset.hpp"
+#include "interface_client.hpp"
 #include "tokenizer.hpp"
 #include "utip_client.hpp"
 
 content_ruleset::content_ruleset()
+    : interface_(g_config_manager.get_interface_endpoint())
 {
     if (g_config_manager.is_using_utip())
         utip_.reset(new utip_client(g_config_manager.get_utip_endpoint()));
@@ -99,6 +101,14 @@ void content_ruleset::send_page(const processed_access &pa,
     std::cout << page << std::endl;
 }
 
+inline void content_ruleset::send_block_page(const processed_access &pa,
+        const std::string &base_res)
+{
+    send_page(pa, g_config_manager.get_block_page()
+            + "?URL=" + pa.get_url()
+            + "&Cats=" + base_res);
+}
+
 inline void content_ruleset::send_license_page(const processed_access &pa)
 {
     send_page(pa, g_config_manager.get_license_page());
@@ -135,9 +145,29 @@ void content_ruleset::evaluate(processed_access &pa)
         utip_->resolve(pa);
     groups_.resolve(pa);
 
+    content_rule::fetch_reference_time();
     const content_rule *rule = find_rule(pa);
     if (!rule) {
         send_allowed();
         return;
+    }
+
+    std::string base_res;
+    interface_client::result_t res
+        = interface_.check(pa.get_url(), *rule, base_res);
+
+    switch (res) {
+        case interface_client::ALLOWED:
+            send_allowed();
+            break;
+        case interface_client::BLOCKED:
+            send_block_page(pa, base_res);
+            break;
+        case interface_client::COMMUNICATION_ERROR:
+            send_error_page(pa);
+            break;
+        case interface_client::LICENSE_ISSUE:
+            send_license_page(pa);
+            break;
     }
 }

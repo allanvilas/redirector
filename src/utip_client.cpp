@@ -37,6 +37,7 @@ void utip_client::resolve(processed_access &pa)
         return;
     }
 
+    streambuf_.consume(streambuf_.size());
     read(ec, '\0');
     if (ec && *ec) {
         LOG_WARN("Utip read error: %s", ec->message().c_str());

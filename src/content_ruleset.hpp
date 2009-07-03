@@ -14,6 +14,7 @@
 #include "rules/user_content_rule.hpp"
 #include "content_rule.hpp"
 #include "groups_manager.hpp"
+#include "interface_client.hpp"
 #include "processed_access.hpp"
 #include "utip_client.hpp"
 
@@ -28,6 +29,7 @@ class content_ruleset : private boost::noncopyable
         void evaluate(processed_access &pa);
 
     private:
+        interface_client interface_;
         std::auto_ptr<utip_client> utip_;
         groups_manager groups_;
 
@@ -45,6 +47,8 @@ class content_ruleset : private boost::noncopyable
         void send_allowed();
         void send_page(const processed_access &pa, const std::string &page);
 
+        void send_block_page(const processed_access &pa,
+                const std::string &base_res);
         void send_license_page(const processed_access &pa);
         void send_error_page(const processed_access &pa);
 };

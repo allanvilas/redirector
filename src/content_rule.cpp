@@ -21,18 +21,7 @@ void content_rule::fetch_reference_time()
 
 void content_rule::parse_base_specs(const std::string &val)
 {
-    if (val.size() != 80)
-        throw std::runtime_error("Wrong size for the base list bitset");
-
-    base_bitset_.reserve(80);
-    for (int i = 0; i < 16; ++i) {
-        int nibble = 0;
-        for (int j = 0; j < 4; ++j) {
-            if (val[i * 4 + j] == '1')
-                nibble |= 1 << (3 - j);
-        }
-        base_bitset_ += boost::lexical_cast<char>(nibble);
-    }
+    base_cats_.load(val);
 }
 
 void content_rule::parse_custom_specs(const std::string &val)
