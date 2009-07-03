@@ -13,7 +13,7 @@ class group_content_rule : public content_rule
         explicit group_content_rule(std::list<std::string> &args);
 
         void load(std::list<std::string> &args);
-        bool matches(const processed_access &pa);
+        bool matches(const processed_access &pa) const;
 
     private:
         std::string group_;
@@ -32,7 +32,7 @@ inline void group_content_rule::load(std::list<std::string> &args)
     load_base(args);
 }
 
-inline bool group_content_rule::matches(const processed_access &pa)
+inline bool group_content_rule::matches(const processed_access &pa) const
 {
     return pa.get_src_group() == group_;
 }

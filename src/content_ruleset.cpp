@@ -98,11 +98,35 @@ void content_ruleset::send_license_expired(const processed_access &pa)
     std::cout << g_config_manager.get_license_page() << std::endl;
 }
 
+const content_rule *content_ruleset::find_rule(const processed_access &pa)
+{
+#define CHECK_RULES(type) \
+    do { \
+        BOOST_FOREACH(const type##_content_rule &rule, type##_list_) { \
+            if (rule.is_active() && rule.matches(pa)) \
+                return &rule; \
+        } \
+    } while (false)
+
+    CHECK_RULES(user);
+    CHECK_RULES(group);
+    CHECK_RULES(ip);
+    CHECK_RULES(range);
+    CHECK_RULES(subnet);
+    CHECK_RULES(default);
+
+    return NULL;
+}
+
 void content_ruleset::evaluate(processed_access &pa)
 {
     if (utip_.get())
         utip_->resolve(pa);
     groups_.resolve(pa);
 
-    content_rule::fetch_reference_time();
+    const content_rule *rule = find_rule(pa);
+    if (!rule) {
+        send_allow();
+        return;
+    }
 }

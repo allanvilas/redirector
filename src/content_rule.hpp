@@ -12,7 +12,7 @@ class content_rule
         virtual ~content_rule() {}
 
         virtual void load(std::list<std::string> &args) = 0;
-        virtual bool matches(const processed_access &pa) = 0;
+        virtual bool matches(const processed_access &pa) const = 0;
 
         static void fetch_reference_time();
         bool is_active() const;

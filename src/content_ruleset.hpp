@@ -12,6 +12,7 @@
 #include "rules/range_content_rule.hpp"
 #include "rules/subnet_content_rule.hpp"
 #include "rules/user_content_rule.hpp"
+#include "content_rule.hpp"
 #include "groups_manager.hpp"
 #include "processed_access.hpp"
 #include "utip_client.hpp"
@@ -39,6 +40,7 @@ class content_ruleset : private boost::noncopyable
 
         void create_rule(const std::string &type,
                 std::list<std::string> &args);
+        const content_rule *find_rule(const processed_access &pa);
 
         void send_allow();
         void send_license_expired(const processed_access &pa);

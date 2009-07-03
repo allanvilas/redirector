@@ -15,7 +15,7 @@ class range_content_rule : public content_rule
         explicit range_content_rule(std::list<std::string> &args);
 
         void load(std::list<std::string> &args);
-        bool matches(const processed_access &pa);
+        bool matches(const processed_access &pa) const;
 
     private:
         boost::asio::ip::address_v4 start_address_, end_address_;
@@ -41,7 +41,7 @@ inline void range_content_rule::load(std::list<std::string> &args)
     load_base(args);
 }
 
-inline bool range_content_rule::matches(const processed_access &pa)
+inline bool range_content_rule::matches(const processed_access &pa) const
 {
     return pa.get_src_address() >= start_address_
         && pa.get_src_address() <= end_address_;
