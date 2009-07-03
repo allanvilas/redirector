@@ -79,23 +79,34 @@ void content_ruleset::create_rule(const std::string &type,
         throw std::runtime_error("Unknown content rule type");
 }
 
-inline void content_ruleset::send_allow()
+inline void content_ruleset::send_allowed()
 {
     putchar('\n');
     fflush(stdout);
 }
 
-void content_ruleset::send_license_expired(const processed_access &pa)
+void content_ruleset::send_page(const processed_access &pa,
+        const std::string &page)
 {
     BOOST_FOREACH(const std::string &prefix,
-            g_config_manager.get_license_prefixes()) {
+            g_config_manager.get_skipped_prefixes()) {
         if (boost::algorithm::starts_with(prefix, pa.get_url())) {
-            send_allow();
+            send_allowed();
             return;
         }
     }
 
-    std::cout << g_config_manager.get_license_page() << std::endl;
+    std::cout << page << std::endl;
+}
+
+inline void content_ruleset::send_license_page(const processed_access &pa)
+{
+    send_page(pa, g_config_manager.get_license_page());
+}
+
+inline void content_ruleset::send_error_page(const processed_access &pa)
+{
+    send_page(pa, g_config_manager.get_error_page());
 }
 
 const content_rule *content_ruleset::find_rule(const processed_access &pa)
@@ -126,7 +137,7 @@ void content_ruleset::evaluate(processed_access &pa)
 
     const content_rule *rule = find_rule(pa);
     if (!rule) {
-        send_allow();
+        send_allowed();
         return;
     }
 }

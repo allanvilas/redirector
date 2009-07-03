@@ -42,8 +42,11 @@ class content_ruleset : private boost::noncopyable
                 std::list<std::string> &args);
         const content_rule *find_rule(const processed_access &pa);
 
-        void send_allow();
-        void send_license_expired(const processed_access &pa);
+        void send_allowed();
+        void send_page(const processed_access &pa, const std::string &page);
+
+        void send_license_page(const processed_access &pa);
+        void send_error_page(const processed_access &pa);
 };
 
 inline void content_ruleset::load_groups(const std::string &filename)

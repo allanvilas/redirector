@@ -16,16 +16,17 @@ class config_manager : private boost::noncopyable
 
         const std::string &get_block_page() const;
         const std::string &get_license_page() const;
+        const std::string &get_error_page() const;
 
         inline bool is_using_utip() const;
 
-        const std::list<std::string> &get_license_prefixes() const;
+        const std::list<std::string> &get_skipped_prefixes() const;
 
     private:
         bool using_utip_;
         boost::asio::ip::tcp::endpoint interface_endpoint_, utip_endpoint_;
-        std::string block_page_, license_page_;
-        std::list<std::string> license_prefixes_;
+        std::string block_page_, license_page_, error_page_;
+        std::list<std::string> skipped_prefixes_;
 
         void parse_address(std::string &address,
                 boost::asio::ip::tcp::endpoint &endpoint,
@@ -61,10 +62,15 @@ inline const std::string &config_manager::get_license_page() const
     return license_page_;
 }
 
-inline const std::list<std::string>
-&config_manager::get_license_prefixes() const
+inline const std::string &config_manager::get_error_page() const
 {
-    return license_prefixes_;
+    return error_page_;
+}
+
+inline const std::list<std::string>
+&config_manager::get_skipped_prefixes() const
+{
+    return skipped_prefixes_;
 }
 
 #endif

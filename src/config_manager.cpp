@@ -41,9 +41,15 @@ void config_manager::load(const std::string &filename)
         license_page_ = block_page_;
     }
 
+    cr.get<std::string>(error_page_, "errorpage");
+    if (error_page_.empty()) {
+        LOG_WARN("The error page was not defined, using the block page");
+        error_page_ = block_page_;
+    }
+
     std::string prefixes;
-    cr.get<std::string>(prefixes, "licenseprefixes");
-    tokenizer::tokenize(prefixes, license_prefixes_);
+    cr.get<std::string>(prefixes, "skippedprefixes");
+    tokenizer::tokenize(prefixes, skipped_prefixes_);
 }
 
 void config_manager::parse_address(std::string &address,
