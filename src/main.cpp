@@ -9,6 +9,7 @@
 # include <getopt.h>
 #endif
 
+#include "access_logger.hpp"
 #include "config_manager.hpp"
 #include "content_ruleset.hpp"
 #include "logger.hpp"
@@ -26,6 +27,7 @@ Arguments:\n\
   -g <file>   Use <file> as the groups file\n\
   -h          Display this usage information message\n\
   -k          Parse the rules file\n\
+  -l <file>   Use <file> as the log file\n\
   -r <file>   Use <file> as the rules file\n" << std::endl;
 }
 
@@ -34,11 +36,12 @@ int main(int argc, char **argv)
     std::string config_file = DEFAULT_CONFIG_FILE;
     std::string rules_file = DEFAULT_RULES_FILE;
     std::string groups_file = DEFAULT_GROUPS_FILE;
+    std::string log_file = DEFAULT_LOG_FILE;
     bool parse_only = false;
 
     // Parse the command line arguments
     int c;
-    while ((c = getopt(argc, argv, "Vc:g:hkr:")) != -1) {
+    while ((c = getopt(argc, argv, "Vc:g:hkl:r:")) != -1) {
         switch (c)
         {
             case 'V':
@@ -59,6 +62,10 @@ int main(int argc, char **argv)
 
             case 'k':
                 parse_only = true;
+                break;
+
+            case 'l':
+                log_file = optarg;
                 break;
 
             case 'r':
@@ -110,6 +117,7 @@ int main(int argc, char **argv)
     }
 
     // Evaluate the requests from standard input
+    g_access_logger.set_filename(log_file);
     std::string line;
     while (std::getline(std::cin, line)) {
         try {

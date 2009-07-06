@@ -14,6 +14,7 @@
 #include "rules/range_content_rule.hpp"
 #include "rules/subnet_content_rule.hpp"
 #include "rules/user_content_rule.hpp"
+#include "access_logger.hpp"
 #include "config_manager.hpp"
 #include "content_rule.hpp"
 #include "content_ruleset.hpp"
@@ -158,9 +159,11 @@ void content_ruleset::evaluate(processed_access &pa)
 
     switch (res) {
         case interface_client::ALLOWED:
+            g_access_logger.log(pa, false, base_res);
             send_allowed();
             break;
         case interface_client::BLOCKED:
+            g_access_logger.log(pa, true, base_res);
             send_block_page(pa, base_res);
             break;
         case interface_client::COMMUNICATION_ERROR:

@@ -34,6 +34,7 @@ set(REDIRECTOR_VERSION_STRING "1.0.0 (nfe3)")
 configure_file(config.hpp.in ${PROJECT_BINARY_DIR}/src/config.hpp)
 
 set(netfilter_SOURCES
+    access_logger.cpp
     config_manager.cpp
     config_reader.cpp
     content_rule.cpp
@@ -48,6 +49,7 @@ set(netfilter_SOURCES
     rules/subnet_content_rule.cpp)
 
 set(netfilter_HEADERS
+    access_logger.hpp
     config.hpp
     config_manager.hpp
     config_reader.hpp

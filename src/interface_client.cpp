@@ -5,6 +5,7 @@
 #include <iostream>
 #include <string>
 
+#include "access_logger.hpp"
 #include "config.hpp"
 #include "config_manager.hpp"
 #include "content_rule.hpp"
