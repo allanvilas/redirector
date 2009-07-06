@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "content_rule.hpp"
+#include "extension_filter.hpp"
 #include "tcp_client.hpp"
 
 class interface_client : private tcp_client
@@ -27,6 +28,7 @@ class interface_client : private tcp_client
 
     private:
         std::vector<char> buffer_;
+        extension_filter ext_;
 };
 
 #endif

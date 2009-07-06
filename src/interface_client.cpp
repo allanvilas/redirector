@@ -8,6 +8,7 @@
 #include "config.hpp"
 #include "config_manager.hpp"
 #include "content_rule.hpp"
+#include "extension_filter.hpp"
 #include "interface_categories.hpp"
 #include "interface_client.hpp"
 #include "logger.hpp"
@@ -49,8 +50,6 @@ inline bool interface_client::compare_custom(
 interface_client::result_t interface_client::check(const std::string &url,
         const content_rule &rule, std::string &base_res)
 {
-    // TODO Check for extension block
-
     optional_ec_t ec;
 
     // Try to connect if we aren't connected already
@@ -124,8 +123,29 @@ interface_client::result_t interface_client::check(const std::string &url,
         return COMMUNICATION_ERROR;
     }
 
+    // Check for extension block
+    if (ext_.load(url)) {
+        if ((rule.get_base_cats().is_binary_ext_blocked() && ext_.is_binary())
+                || (rule.get_base_cats().is_audio_ext_blocked()
+                    && ext_.is_audio())
+                || (rule.get_base_cats().is_video_ext_blocked()
+                    && ext_.is_video()))
+            return BLOCKED;
+    }
+
+    // Interpret the 4-byte response
+    bool veredict = ALLOWED;
+    if (res[0] == 'B' && res[1] == 'L' && res[2] == 'O' && res[3] == 'Q')
+        veredict = BLOCKED;
+
+    // Apply the allow all or block all rules
+    if (rule.get_base_cats().is_all_allowed())
+        veredict = ALLOWED;
+    else if (rule.get_base_cats().is_all_blocked())
+        veredict = BLOCKED;
+
     // Check the custom lists and return
-    if (res[0] == 'B' && res[1] == 'L' && res[2] == 'O' && res[3] == 'Q') {
+    if (veredict == BLOCKED) {
         if (compare_custom(rule.get_allowed_custom(), custom_res))
             return ALLOWED;
         return BLOCKED;

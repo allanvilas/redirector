@@ -53,6 +53,7 @@ set(netfilter_HEADERS
     config_reader.hpp
     content_rule.hpp
     content_ruleset.hpp
+    extension_filter.hpp
     groups_manager.hpp
     interface_categories.hpp
     interface_client.hpp
