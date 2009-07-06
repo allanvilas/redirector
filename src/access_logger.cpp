@@ -13,7 +13,7 @@ void access_logger::log(processed_access &pa, bool blocked,
     std::ofstream f(filename_.c_str(),
             std::ofstream::out | std::ofstream::app);
 
-    f << time(NULL) << '|' << (blocked ? '1' : '0') << '|' << base_res
-      << '|' << pa.get_src_address().to_string() << '|'
-      << pa.get_src_user() << '|' << pa.get_src_group() << std::endl;
+    f << time(NULL) << ' ' << (blocked ? '1' : '0') << ' ' << base_res
+      << ' ' << pa.get_src_address().to_string() << ' '
+      << pa.get_src_user() << ' ' << pa.get_src_group() << std::endl;
 }
