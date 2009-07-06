@@ -69,14 +69,12 @@ void content_rule::parse_time_specs(const std::string &val)
 
 void content_rule::require_args(const std::list<std::string> &args, size_t num)
 {
-    if (args.size() < num)
+    if (args.size() < num + 3)
         throw std::runtime_error("Missing arguments for content rule");
 }
 
 void content_rule::load_base(std::list<std::string> &args)
 {
-    require_args(args, 3);
-
     // Base list specs
     parse_base_specs(args.front());
     args.pop_front();

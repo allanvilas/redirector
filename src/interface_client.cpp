@@ -32,13 +32,13 @@ inline bool interface_client::compare_custom(
     BOOST_FOREACH(char c, str) {
         if (c != '0') {
             c -= '0';
-            if (c & 1 << 0 && list[i * 4])
+            if (c & 1 << 0 && list[i * 4 + 3])
                 return true;
-            else if (c & 1 << 1 && list[i * 4 + 1])
+            else if (c & 1 << 1 && list[i * 4 + 2])
                 return true;
-            else if (c & 1 << 2 && list[i * 4 + 2])
+            else if (c & 1 << 2 && list[i * 4 + 1])
                 return true;
-            else if (list[i * 4 + 3])
+            else if (list[i * 4])
                 return true;
         }
         ++i;
