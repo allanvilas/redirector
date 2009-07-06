@@ -25,6 +25,9 @@ class content_rule
 
         const interface_categories &get_base_cats() const;
 
+        const custom_bitset_t &get_allowed_custom() const;
+        const custom_bitset_t &get_blocked_custom() const;
+
     protected:
         void require_args(const std::list<std::string> &args, size_t num);
 
@@ -54,6 +57,18 @@ inline bool content_rule::is_active() const
 inline const interface_categories &content_rule::get_base_cats() const
 {
     return base_cats_;
+}
+
+inline const content_rule::custom_bitset_t
+&content_rule::get_allowed_custom() const
+{
+    return allowed_custom_;
+}
+
+inline const content_rule::custom_bitset_t
+&content_rule::get_blocked_custom() const
+{
+    return blocked_custom_;
 }
 
 #endif

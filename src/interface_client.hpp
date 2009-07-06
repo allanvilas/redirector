@@ -20,6 +20,8 @@ class interface_client : private tcp_client
 
         interface_client(const boost::asio::ip::tcp::endpoint &endpoint);
 
+        bool compare_custom(const content_rule::custom_bitset_t &list,
+                const std::string &str);
         result_t check(const std::string &url,
                 const content_rule &rule, std::string &base_res);
 

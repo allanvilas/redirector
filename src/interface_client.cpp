@@ -1,5 +1,6 @@
 #include <boost/system/error_code.hpp>
 #include <boost/asio.hpp>
+#include <boost/foreach.hpp>
 #include <algorithm>
 #include <iostream>
 #include <string>
@@ -20,6 +21,29 @@ interface_client::interface_client(
     connect(ec, endpoint);
     if (ec && *ec)
         LOG_WARN("Interface connection error: %s", ec->message().c_str());
+}
+
+inline bool interface_client::compare_custom(
+        const content_rule::custom_bitset_t &list,
+        const std::string &str)
+{
+    int i = 0;
+    BOOST_FOREACH(char c, str) {
+        if (c != '0') {
+            c -= '0';
+            if (c & 1 << 0 && list[i * 4])
+                return true;
+            else if (c & 1 << 1 && list[i * 4 + 1])
+                return true;
+            else if (c & 1 << 2 && list[i * 4 + 2])
+                return true;
+            else if (list[i * 4 + 3])
+                return true;
+        }
+        ++i;
+    }
+
+    return false;
 }
 
 interface_client::result_t interface_client::check(const std::string &url,
@@ -100,15 +124,15 @@ interface_client::result_t interface_client::check(const std::string &url,
         return COMMUNICATION_ERROR;
     }
 
-    // TODO Check the custom lists
-
-    // If it's blocked, check the allowed custom lists
+    // Check the custom lists and return
     if (res[0] == 'B' && res[1] == 'L' && res[2] == 'O' && res[3] == 'Q') {
+        if (compare_custom(rule.get_allowed_custom(), custom_res))
+            return ALLOWED;
         return BLOCKED;
     }
-
-    // Otherwise check the blocked custom lists
     else {
+        if (compare_custom(rule.get_blocked_custom(), custom_res))
+            return BLOCKED;
         return ALLOWED;
     }
 }
