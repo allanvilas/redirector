@@ -1,0 +1,9 @@
+Diferenças em relação à versões anteriores do redirector:
+
+- Novas opções e opções não utilizadas no arquivo de configuração principal
+- Novas opções de linha de comando
+- Caminhos padrão são diferentes
+- Conexão persistente para o utip e para a interface
+- Novo tipo RANGE de regra
+- Custom lists têm precedência sobre tudo, inclusive allow all e block all
+- Bloqueio de extensões tem precedência sobre o allow all
