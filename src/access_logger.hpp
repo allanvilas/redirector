@@ -11,7 +11,7 @@ class access_logger : private boost::noncopyable
     public:
         void set_filename(const std::string &filename);
 
-        void log(processed_access &pa, bool blocked,
+        void log(const processed_access &pa, bool blocked,
                 const std::string &base_res);
 
     private:

@@ -7,7 +7,7 @@
 
 access_logger g_access_logger;
 
-void access_logger::log(processed_access &pa, bool blocked,
+void access_logger::log(const processed_access &pa, bool blocked,
         const std::string &base_res)
 {
     std::ofstream f(filename_.c_str(),
