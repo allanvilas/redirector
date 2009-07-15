@@ -1,5 +1,5 @@
-#ifndef INI_PARSER_HPP
-#define INI_PARSER_HPP
+#ifndef CONFIG_READER_HPP
+#define CONFIG_READER_HPP
 
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
