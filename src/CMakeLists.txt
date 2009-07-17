@@ -27,7 +27,7 @@ include_directories(${Boost_INCLUDE_DIRS}
                     ${PROJECT_SOURCE_DIR}/src
                     ${PROJECT_BINARY_DIR}/src)
 
-link_directories(${Boost_LIBRARY_DIRS})
+link_directories(/usr/lib /usr/local/lib ${Boost_LIBRARY_DIRS})
 
 set(REDIRECTOR_VERSION_STRING "1.0.0 (nfe3)")
 
