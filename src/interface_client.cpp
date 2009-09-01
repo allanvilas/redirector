@@ -95,7 +95,7 @@ interface_client::result_t interface_client::check(const std::string &url,
 
     // Check for the special case of a license problem
     if (streambuf_.size() == 5) {
-        char res[];
+        char res[4];
         in.read(res, 4);
         if (res[0] == 'E' && res[1] == 'X' && res[2] == 'P' && res[3] == 'L')
             return LICENSE_ISSUE;
