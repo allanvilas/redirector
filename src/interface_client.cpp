@@ -94,8 +94,8 @@ interface_client::result_t interface_client::check(const std::string &url,
     std::istream in(&streambuf_);
 
     // Check for the special case of a license problem
-    if (streambuf_.size() == 4) {
-        char res[4];
+    if (streambuf_.size() == 5) {
+        char res[];
         in.read(res, 4);
         if (res[0] == 'E' && res[1] == 'X' && res[2] == 'P' && res[3] == 'L')
             return LICENSE_ISSUE;
@@ -107,6 +107,7 @@ interface_client::result_t interface_client::check(const std::string &url,
     else if (streambuf_.size() != 4 + 2
             + content_rule::NUM_CUSTOM_LISTS / 4
             + interface_categories::NUM_SELECTABLE_CATEGORIES / 4) {
+        LOG_WARN("Interface protocol mismatch");
         disconnect();
         return COMMUNICATION_ERROR;
     }
