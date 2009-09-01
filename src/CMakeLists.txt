@@ -33,7 +33,7 @@ set(REDIRECTOR_VERSION_STRING "1.0.0 (nfe3)")
 
 configure_file(config.hpp.in ${PROJECT_BINARY_DIR}/src/config.hpp)
 
-set(netfilter_SOURCES
+set(redirector_SOURCES
     access_logger.cpp
     config_manager.cpp
     config_reader.cpp
@@ -48,7 +48,7 @@ set(netfilter_SOURCES
     utip_client.cpp
     rules/subnet_content_rule.cpp)
 
-set(netfilter_HEADERS
+set(redirector_HEADERS
     access_logger.hpp
     config.hpp
     config_manager.hpp
@@ -70,6 +70,6 @@ set(netfilter_HEADERS
     rules/subnet_content_rule.hpp
     rules/user_content_rule.hpp)
 
-add_executable(netfilter ${netfilter_SOURCES} ${netfilter_HEADERS})
+add_executable(redirector ${redirector_SOURCES} ${redirector_HEADERS})
 
-target_link_libraries(netfilter ${Boost_LIBRARIES} ${ADDITIONAL_LIBRARIES})
+target_link_libraries(redirector ${Boost_LIBRARIES} ${ADDITIONAL_LIBRARIES})
