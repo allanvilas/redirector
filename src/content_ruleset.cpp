@@ -99,7 +99,7 @@ void content_ruleset::send_page(const processed_access &pa,
         }
     }
 
-    std::cout << page << std::endl;
+    std::cout << "302:" << page << std::endl;
 }
 
 inline void content_ruleset::send_block_page(const processed_access &pa,
