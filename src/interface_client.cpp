@@ -113,9 +113,9 @@ interface_client::result_t interface_client::check(const std::string &url,
     }
 
     // Fetch the return value and the bitsets
-    char res[4];
+    char r[4];
     std::string custom_res;
-    in.read(res, 4);
+    in.read(r, 4);
     getline(in, base_res, '*');
     getline(in, custom_res, '\v');
     if (base_res.size() != interface_categories::NUM_SELECTABLE_CATEGORIES / 4
@@ -135,16 +135,24 @@ interface_client::result_t interface_client::check(const std::string &url,
             return BLOCKED;
     }
 
-    // Interpret the 4-byte response
-    bool veredict = ALLOWED;
-    if (res[0] == 'B' && res[1] == 'L' && res[2] == 'O' && res[3] == 'Q')
-        veredict = BLOCKED;
-
-    // Apply the allow all or block all rules
-    if (rule.get_base_cats().is_all_allowed())
+    // Calculate the veredict based on the allow all and block all rules and
+    // also based on the interface response
+    interface_client::result_t veredict;
+    if (rule.get_base_cats().is_all_allowed()) {
         veredict = ALLOWED;
-    else if (rule.get_base_cats().is_all_blocked())
+    }
+    else if (rule.get_base_cats().is_all_blocked()) {
         veredict = BLOCKED;
+    }
+    else if (r[0] == 'B' && r[1] == 'L' && r[2] == 'O' && r[3] == 'Q') {
+        if (rule.get_base_cats().intersects(base_res.c_str() + 4))
+            veredict = BLOCKED;
+        else
+            veredict = ALLOWED;
+    }
+    else {
+        veredict = ALLOWED;
+    }
 
     // Check the custom lists and return
     if (veredict == BLOCKED) {

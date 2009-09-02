@@ -23,6 +23,8 @@ class interface_categories
 
         const cat_array_t &get_cats() const;
 
+        bool intersects(const char *iface_response) const;
+
     private:
         static const int CATEGORY_ALL_ALLOWED = 62;
         static const int CATEGORY_ALL_BLOCKED = 63;
@@ -65,6 +67,27 @@ inline const interface_categories::cat_array_t
 &interface_categories::get_cats() const
 {
     return cats_;
+}
+
+inline bool interface_categories::intersects(const char *iface_response) const
+{
+    for (int i = 0; i < NUM_SELECTABLE_CATEGORIES / 4; ++i) {
+        int nibble_res;
+        if (iface_response[i] >= 'A')
+            nibble_res = iface_response[i] - 'A' + 10;
+        else
+            nibble_res = iface_response[i] - '0';
+        for (int j = 0; j < 4; ++j) {
+            int bit_res = 3 - j;
+            int num_cat = i * 4 + j;
+            int byte_cat = num_cat / 8;
+            int bit_cat = num_cat % 8;
+            if ((nibble_res & bit_res) && (cats_[byte_cat] & bit_cat))
+                return true;
+        }
+    }
+
+    return false;
 }
 
 #endif
