@@ -145,7 +145,7 @@ interface_client::result_t interface_client::check(const std::string &url,
         veredict = BLOCKED;
     }
     else if (r[0] == 'B' && r[1] == 'L' && r[2] == 'O' && r[3] == 'Q') {
-        if (rule.get_base_cats().intersects(base_res.c_str() + 4))
+        if (rule.get_base_cats().intersects(base_res))
             veredict = BLOCKED;
         else
             veredict = ALLOWED;
