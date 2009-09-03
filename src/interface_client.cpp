@@ -60,6 +60,7 @@ inline interface_client::result_t interface_client::do_check(
         connect(ec, g_config_manager.get_interface_endpoint());
         if (ec && *ec) {
             LOG_WARN("Interface connection error: %s", ec->message().c_str());
+            disconnect();
             return COMMUNICATION_ERROR;
         }
     }
@@ -99,10 +100,13 @@ inline interface_client::result_t interface_client::do_check(
     if (streambuf_.size() == 5) {
         char res[4];
         in.read(res, 4);
-        if (res[0] == 'E' && res[1] == 'X' && res[2] == 'P' && res[3] == 'L')
+        if (res[0] == 'E' && res[1] == 'X' && res[2] == 'P' && res[3] == 'L') {
             return LICENSE_ISSUE;
-        else
+        }
+        else {
+            disconnect();
             return COMMUNICATION_ERROR;
+        }
     }
 
     // Now we need exactly 86 bytes for the protocol
@@ -177,6 +181,7 @@ interface_client::result_t interface_client::check(const std::string &url,
     }
     catch (std::exception &e) {
         LOG_WARN("Interface communication error: %s", e.what());
+        disconnect();
         return COMMUNICATION_ERROR;
     }
 }
