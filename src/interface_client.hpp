@@ -29,6 +29,9 @@ class interface_client : private tcp_client
     private:
         std::vector<char> buffer_;
         extension_filter ext_;
+
+        result_t do_check(const std::string &url,
+                const content_rule &rule, std::string &base_res);
 };
 
 #endif
