@@ -101,7 +101,6 @@ int main(int argc, char **argv)
     }
 
     std::string line;
-    content_ruleset ruleset;
     do {
         if (s_sig_hup)
             LOG_INFO("Received SIGHUP, reloading configuration");
@@ -117,6 +116,7 @@ int main(int argc, char **argv)
         }
 
         // Parse the rules file
+        content_ruleset ruleset;
         try {
             ruleset.load(rules_file);
         }
