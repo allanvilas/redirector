@@ -3,6 +3,7 @@
 #include <boost/asio.hpp>
 #include <boost/bind.hpp>
 #include <boost/optional.hpp>
+#include <cassert>
 #include <string>
 
 #include "tcp_client.hpp"
@@ -44,18 +45,25 @@ void tcp_client::run_io(tcp_client::optional_ec_t &ec)
 void tcp_client::connect(tcp_client::optional_ec_t &ec,
         const boost::asio::ip::tcp::endpoint &endpoint)
 {
+    assert(!connected_);
+
     ec = boost::none;
     socket_.async_connect(endpoint, boost::bind(&tcp_client::set_error_code,
                 this, boost::ref(ec), boost::asio::placeholders::error));
     run_io(ec);
-    if (ec)
-        disconnect();
-    else
+    if (ec && *ec) {
+        if (socket_.is_open())
+            socket_.close();
+    }
+    else {
         connected_ = true;
+    }
 }
 
 void tcp_client::disconnect() throw()
 {
+    assert(connected_);
+
     if (socket_.is_open()) {
         try { socket_.shutdown(boost::asio::ip::tcp::socket::shutdown_both); }
         catch (...) {}
@@ -66,6 +74,8 @@ void tcp_client::disconnect() throw()
 
 void tcp_client::read(tcp_client::optional_ec_t &ec, char delim)
 {
+    assert(connected_);
+
     ec = boost::none;
     boost::asio::async_read_until(socket_, streambuf_, delim,
             boost::bind(&tcp_client::set_error_code, this,
@@ -76,6 +86,8 @@ void tcp_client::read(tcp_client::optional_ec_t &ec, char delim)
 void tcp_client::write(tcp_client::optional_ec_t &ec,
         const boost::asio::const_buffers_1 &buffer)
 {
+    assert(connected_);
+
     ec = boost::none;
     boost::asio::async_write(socket_, buffer,
             boost::bind(&tcp_client::set_error_code,
