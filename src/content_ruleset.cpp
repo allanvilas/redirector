@@ -31,6 +31,14 @@ content_ruleset::content_ruleset()
 
 void content_ruleset::load(const std::string &filename)
 {
+    // Clear the old rules, if there are any
+    default_list_.clear();
+    ip_list_.clear();
+    subnet_list_.clear();
+    range_list_.clear();
+    user_list_.clear();
+    group_list_.clear();
+
     // Open the configuration file
     std::ifstream f(filename.c_str());
     if (!f.is_open())

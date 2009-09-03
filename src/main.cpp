@@ -1,5 +1,6 @@
 #include <cstdlib>
 #include <iostream>
+#include <signal.h>
 #include <stdexcept>
 #include <string>
 
@@ -14,6 +15,13 @@
 #include "content_ruleset.hpp"
 #include "logger.hpp"
 #include "processed_access.hpp"
+
+static bool s_sig_hup = false;
+
+static void sighup_handler(int sig)
+{
+    s_sig_hup = true;
+}
 
 static void show_usage(std::ostream &out)
 {
@@ -78,8 +86,27 @@ int main(int argc, char **argv)
         }
     }
 
-    // Parse the config file
-    if (!parse_only) {
+    // If we are in parse only mode, check if the rules file is valid
+    if (parse_only) {
+        content_ruleset ruleset;
+        try {
+            ruleset.load(rules_file);
+        }
+        catch (std::exception &e) {
+            std::cout << e.what() << std::endl;
+            return EXIT_FAILURE;
+        }
+        std::cout << "Rules file syntax is correct." << std::endl;
+        return EXIT_SUCCESS;
+    }
+
+    std::string line;
+    content_ruleset ruleset;
+    do {
+        if (s_sig_hup)
+            LOG_INFO("Received SIGHUP, reloading configuration");
+
+        // Parse the config file
         try {
             g_config_manager.load(config_file);
         }
@@ -88,46 +115,49 @@ int main(int argc, char **argv)
                     config_file.c_str(), e.what());
             return EXIT_FAILURE;
         }
-    }
 
-    // Parse the rules file
-    content_ruleset ruleset;
-    try {
-        ruleset.load(rules_file);
-    }
-    catch (std::exception &e) {
-        if (parse_only)
-            std::cout << e.what() << std::endl;
-        else
-            LOG_ERR("FATAL: Error loading %s", rules_file.c_str(), e.what());
-        return EXIT_FAILURE;
-    }
-    if (parse_only) {
-        std::cout << "Rules file syntax is correct." << std::endl;
-        return EXIT_SUCCESS;
-    }
-
-    // Load the groups
-    try {
-        ruleset.load_groups(groups_file);
-    }
-    catch (std::exception &e) {
-        LOG_ERR("FATAL: Error loading %s: %s", groups_file.c_str(), e.what());
-        return EXIT_FAILURE;
-    }
-
-    // Evaluate the requests from standard input
-    g_access_logger.set_filename(log_file);
-    std::string line;
-    while (std::getline(std::cin, line)) {
+        // Parse the rules file
         try {
-            processed_access pa(line);
-            ruleset.evaluate(pa);
+            ruleset.load(rules_file);
         }
         catch (std::exception &e) {
-            LOG_WARN("Error handling request: %s", e.what());
+            LOG_ERR("FATAL: Error loading %s", rules_file.c_str(), e.what());
+            return EXIT_FAILURE;
         }
-    }
+
+        // Load the groups
+        try {
+            ruleset.load_groups(groups_file);
+        }
+        catch (std::exception &e) {
+            LOG_ERR("FATAL: Error loading %s: %s",
+                    groups_file.c_str(), e.what());
+            return EXIT_FAILURE;
+        }
+
+        // Reset the SIGHUP flag or set up the signal handler
+        if (s_sig_hup)
+            s_sig_hup = false;
+        else
+            signal(SIGHUP, sighup_handler);
+
+        // Process a line fetched from the standard input or one that we saved
+        // the last time we fetched a line but had to reconfigure
+        g_access_logger.set_filename(log_file);
+        while (!line.empty() || std::getline(std::cin, line)) {
+            if (s_sig_hup)
+                break;
+            try {
+                processed_access pa(line);
+                ruleset.evaluate(pa);
+                line.clear();
+            }
+            catch (std::exception &e) {
+                LOG_WARN("Error handling request: %s", e.what());
+                return EXIT_FAILURE;
+            }
+        }
+    } while (s_sig_hup);
 
     return EXIT_SUCCESS;
 }
