@@ -3,7 +3,6 @@
 #include <boost/foreach.hpp>
 #include <algorithm>
 #include <iostream>
-#include <stdexcept>
 #include <string>
 
 #include "access_logger.hpp"
@@ -49,9 +48,8 @@ inline bool interface_client::compare_custom(
     return false;
 }
 
-inline interface_client::result_t interface_client::do_check(
-        const std::string &url, const content_rule &rule,
-        std::string &base_res)
+interface_client::result_t interface_client::check(const std::string &url,
+        const content_rule &rule, std::string &base_res)
 {
     optional_ec_t ec;
 
@@ -60,7 +58,6 @@ inline interface_client::result_t interface_client::do_check(
         connect(ec, g_config_manager.get_interface_endpoint());
         if (ec && *ec) {
             LOG_WARN("Interface connection error: %s", ec->message().c_str());
-            disconnect();
             return COMMUNICATION_ERROR;
         }
     }
@@ -170,18 +167,5 @@ inline interface_client::result_t interface_client::do_check(
         if (compare_custom(rule.get_blocked_custom(), custom_res))
             return BLOCKED;
         return ALLOWED;
-    }
-}
-
-interface_client::result_t interface_client::check(const std::string &url,
-        const content_rule &rule, std::string &base_res)
-{
-    try {
-        return do_check(url, rule, base_res);
-    }
-    catch (std::exception &e) {
-        LOG_WARN("Interface communication error: %s", e.what());
-        disconnect();
-        return COMMUNICATION_ERROR;
     }
 }

@@ -18,10 +18,10 @@ class tcp_client : private boost::noncopyable
 
         boost::asio::streambuf streambuf_;
 
-        bool is_connected() const;
+        bool is_connected() const { return connected_; }
         void connect(optional_ec_t &ec,
                 const boost::asio::ip::tcp::endpoint &endpoint);
-        void disconnect();
+        void disconnect() throw();
 
         void read(optional_ec_t &ec, char delim = '\n');
 
@@ -32,6 +32,7 @@ class tcp_client : private boost::noncopyable
         void write(optional_ec_t &ec, const std::string &str);
 
     private:
+        bool connected_;
         boost::asio::io_service io_service_;
         boost::asio::ip::tcp::socket socket_;
 
@@ -44,11 +45,6 @@ class tcp_client : private boost::noncopyable
 
         void run_io(optional_ec_t &ec);
 };
-
-inline bool tcp_client::is_connected() const
-{
-    return socket_.is_open();
-}
 
 inline void tcp_client::write(tcp_client::optional_ec_t &ec,
         const boost::asio::mutable_buffers_1 &buffer)

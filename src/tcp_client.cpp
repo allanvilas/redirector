@@ -9,6 +9,7 @@
 
 tcp_client::tcp_client(int buffer_size, int timeout_secs)
     : streambuf_(buffer_size),
+      connected_(false),
       socket_(io_service_),
       timer_(io_service_),
       timeout_secs_(timeout_secs)
@@ -47,12 +48,20 @@ void tcp_client::connect(tcp_client::optional_ec_t &ec,
     socket_.async_connect(endpoint, boost::bind(&tcp_client::set_error_code,
                 this, boost::ref(ec), boost::asio::placeholders::error));
     run_io(ec);
+    if (ec)
+        disconnect();
+    else
+        connected_ = true;
 }
 
-void tcp_client::disconnect()
+void tcp_client::disconnect() throw()
 {
-    socket_.shutdown(boost::asio::ip::tcp::socket::shutdown_both);
-    socket_.close();
+    if (socket_.is_open()) {
+        try { socket_.shutdown(boost::asio::ip::tcp::socket::shutdown_both); }
+        catch (...) {}
+        socket_.close();
+    }
+    connected_ = false;
 }
 
 void tcp_client::read(tcp_client::optional_ec_t &ec, char delim)
