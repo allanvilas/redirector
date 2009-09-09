@@ -128,44 +128,37 @@ interface_client::result_t interface_client::check(const std::string &url,
         return COMMUNICATION_ERROR;
     }
 
+
+    // Calculate the initial veredict based on the interface response
+    const interface_categories &bcats = rule.get_base_cats();
+    interface_client::result_t veredict = bcats.intersects(base_res) ? BLOCKED : ALLOWED;
+
     // Check for extension block
-    if (ext_.load(url)) {
-        if ((rule.get_base_cats().is_binary_ext_blocked() && ext_.is_binary())
-                || (rule.get_base_cats().is_audio_ext_blocked()
-                    && ext_.is_audio())
-                || (rule.get_base_cats().is_video_ext_blocked()
-                    && ext_.is_video()))
-            return BLOCKED;
-    }
-
-    // Calculate the veredict based on the allow all and block all rules and
-    // also based on the interface response
-    interface_client::result_t veredict;
-    if (rule.get_base_cats().is_all_allowed()) {
-        veredict = ALLOWED;
-    }
-    else if (rule.get_base_cats().is_all_blocked()) {
-        veredict = BLOCKED;
-    }
-    else if (r[0] == 'B' && r[1] == 'L' && r[2] == 'O' && r[3] == 'Q') {
-        if (rule.get_base_cats().intersects(base_res))
+    if (veredict == ALLOWED && ext_.load(url)) {
+        if ((bcats.is_binary_ext_blocked() && ext_.is_binary())
+                || (bcats.is_audio_ext_blocked() && ext_.is_audio())
+                || (bcats.is_video_ext_blocked() && ext_.is_video()))
             veredict = BLOCKED;
-        else
-            veredict = ALLOWED;
-    }
-    else {
-        veredict = ALLOWED;
     }
 
-    // Check the custom lists and return
-    if (veredict == BLOCKED) {
-        if (compare_custom(rule.get_allowed_custom(), custom_res))
-            return ALLOWED;
-        return BLOCKED;
-    }
-    else {
-        if (compare_custom(rule.get_blocked_custom(), custom_res))
-            return BLOCKED;
-        return ALLOWED;
-    }
+    // Check the block and allow all rules (they're mutually exclusive, their
+    // representation in the bitset is misleading)
+    if (veredict == BLOCKED && rule.get_base_cats().is_all_allowed())
+        veredict = ALLOWED;
+    else if (veredict == ALLOWED && rule.get_base_cats().is_all_blocked())
+        veredict = BLOCKED;
+
+    // Check the black and white lists
+    if (veredict == ALLOWED && rule.get_base_cats().is_blacklist_set(base_res))
+        veredict = BLOCKED;
+    if (veredict == BLOCKED && rule.get_base_cats().is_whitelist_set(base_res))
+        veredict = ALLOWED;
+
+    // Check the blocked and allowed custom lists
+    if (veredict == ALLOWED && compare_custom(rule.get_blocked_custom(), custom_res))
+        veredict = BLOCKED;
+    if (veredict == BLOCKED && compare_custom(rule.get_allowed_custom(), custom_res))
+        veredict = ALLOWED;
+
+    return veredict;
 }

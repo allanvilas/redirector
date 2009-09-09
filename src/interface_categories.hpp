@@ -25,7 +25,12 @@ class interface_categories
 
         bool intersects(const std::string &res) const;
 
+        bool is_whitelist_set(const std::string &res) const;
+        bool is_blacklist_set(const std::string &res) const;
+
     private:
+        static const int CATEGORY_BLACKLIST = 23;
+        static const int CATEGORY_WHITELIST = 24;
         static const int CATEGORY_ALL_ALLOWED = 62;
         static const int CATEGORY_ALL_BLOCKED = 63;
         static const int CATEGORY_ALL_EXTS = 64;
@@ -74,16 +79,32 @@ inline bool interface_categories::intersects(const std::string &res) const
     for (int i = 0; i < NUM_SELECTABLE_CATEGORIES / 4; ++i) {
         int nibble_res = res[i] >= 'A' ? res[i] - 'A' + 10 : res[i] - '0';
         for (int j = 0; j < 4; ++j) {
-            int bit_res = 1 << (3 - j);
             int num_cat = i * 4 + j;
+            if (num_cat == CATEGORY_WHITELIST || num_cat == CATEGORY_BLACKLIST)
+                continue;
             int byte_cat = num_cat / 8;
             int bit_cat = 1 << (num_cat % 8);
+            int bit_res = 1 << (3 - j);
             if ((nibble_res & bit_res) && (cats_[byte_cat] & bit_cat))
                 return true;
         }
     }
 
     return false;
+}
+
+inline bool interface_categories::is_whitelist_set(const std::string &res) const
+{
+    char c = res[CATEGORY_WHITELIST / 4];
+    int nibble = c >= 'A' ? c - 'A' + 10 : c - '0';
+    return nibble & (1 << (3 - CATEGORY_WHITELIST % 4));
+}
+
+inline bool interface_categories::is_blacklist_set(const std::string &res) const
+{
+    char c = res[CATEGORY_BLACKLIST / 4];
+    int nibble = c >= 'A' ? c - 'A' + 10 : c - '0';
+    return nibble & (1 << (3 - CATEGORY_BLACKLIST % 4));
 }
 
 #endif
