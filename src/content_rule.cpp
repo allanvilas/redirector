@@ -75,8 +75,8 @@ void content_rule::parse_time_specs(const std::string &val)
         unsigned int start = boost::lexical_cast<int>(s_start);
         unsigned int end = boost::lexical_cast<int>(s_end);
 
-        start = (start / 100) * 100 + start % 100;
-        end = (end / 100) * 100 + end % 100;
+        start = (start / 100) * 60 + start % 100;
+        end = (end / 100) * 60 + end % 100;
 
         if (day > 6 || start > 1439 || end > 1440 || start > end)
             throw std::runtime_error("Invalid time rule");
