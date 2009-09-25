@@ -1,6 +1,7 @@
 #include <boost/foreach.hpp>
 #include <boost/lexical_cast.hpp>
 #include <ctime>
+#include <cstring>
 #include <iostream>
 #include <list>
 #include <sstream>
@@ -16,7 +17,7 @@ void content_rule::fetch_reference_time()
     time_t now(time(NULL));
     tm *local_now(localtime(&now));
     reference_day_ = local_now->tm_wday;
-    reference_time_ = local_now->tm_hour;
+    reference_time_ = local_now->tm_hour * 60 + local_now->tm_min;
 }
 
 void content_rule::parse_base_specs(const std::string &val)
@@ -54,16 +55,34 @@ void content_rule::parse_time_specs(const std::string &val)
         return;
     }
 
-    if (val.size() != 42)
-        throw std::runtime_error("Invalid time rule");
-
     time_spec_enabled_ = true;
-    for (int i = 0; i < 7; ++i) {
-        for (int j = 0; j < 3; ++j) {
-            int byte = hexdec(val.substr(i * 6 + j * 2, 2));
-            for (int k = 0; k < 7; ++k)
-                time_table_[i][j * 8 + k] = byte & (1 << k);
-        }
+    for (int i = 0; i < 7; ++i)
+        memset(&time_table_[i][0], 0, 180);
+
+    std::string line;
+    std::istringstream oss(val);
+    while (std::getline(oss, line, ',')) {
+        std::string s_day, s_start, s_end;
+        std::istringstream oss2(line);
+        if (!std::getline(oss2, s_day, '-'))
+            throw std::runtime_error("Invalid time rule");
+        if (!std::getline(oss2, s_start, '-'))
+            throw std::runtime_error("Invalid time rule");
+        if (!std::getline(oss2, s_end, '-'))
+            throw std::runtime_error("Invalid time rule");
+
+        unsigned int day = boost::lexical_cast<int>(s_day);
+        unsigned int start = boost::lexical_cast<int>(s_start);
+        unsigned int end = boost::lexical_cast<int>(s_end);
+
+        start = (start / 100) * 100 + start % 100;
+        end = (end / 100) * 100 + end % 100;
+
+        if (day > 6 || start > 1439 || end > 1440 || start > end)
+            throw std::runtime_error("Invalid time rule");
+
+        for (unsigned int i = start; i < end; ++i)
+            time_table_[day][i / 8] |= 1 << (i % 8);
     }
 }
 

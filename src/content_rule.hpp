@@ -38,7 +38,7 @@ class content_rule
 
         static int reference_day_, reference_time_;
         bool time_spec_enabled_;
-        bool time_table_[7][24];
+        uint8_t time_table_[7][180];
 
         custom_bitset_t allowed_custom_, blocked_custom_;
 
@@ -51,7 +51,8 @@ class content_rule
 
 inline bool content_rule::is_active() const
 {
-    return !time_spec_enabled_ || time_table_[reference_day_][reference_time_];
+    return time_spec_enabled_
+        && (time_table_[reference_day_][reference_time_ / 8] & 1 << (reference_time_ % 8));
 }
 
 inline const interface_categories &content_rule::get_base_cats() const
