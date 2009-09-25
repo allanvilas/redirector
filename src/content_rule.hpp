@@ -51,8 +51,8 @@ class content_rule
 
 inline bool content_rule::is_active() const
 {
-    return time_spec_enabled_
-        && (time_table_[reference_day_][reference_time_ / 8] & 1 << (reference_time_ % 8));
+    return !time_spec_enabled_
+        || (time_table_[reference_day_][reference_time_ / 8] & 1 << (reference_time_ % 8));
 }
 
 inline const interface_categories &content_rule::get_base_cats() const

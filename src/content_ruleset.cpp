@@ -149,6 +149,7 @@ void content_ruleset::evaluate(processed_access &pa)
     content_rule::fetch_reference_time();
     const content_rule *rule = find_rule(pa);
     if (!rule) {
+        g_access_logger.log(pa, false, "0000000000000000");
         send_allowed();
         return;
     }
