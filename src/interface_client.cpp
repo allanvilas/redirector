@@ -39,7 +39,7 @@ inline bool interface_client::compare_custom(
                 return true;
             else if (c & 1 << 2 && list[i * 4 + 1])
                 return true;
-            else if (list[i * 4])
+            else if (c & 1 << 3 && list[i * 4])
                 return true;
         }
         ++i;
@@ -127,7 +127,6 @@ interface_client::result_t interface_client::check(const std::string &url,
         disconnect();
         return COMMUNICATION_ERROR;
     }
-
 
     // Calculate the initial veredict based on the interface response
     const interface_categories &bcats = rule.get_base_cats();
