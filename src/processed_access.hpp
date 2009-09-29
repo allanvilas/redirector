@@ -34,14 +34,10 @@ inline processed_access::processed_access(const std::string &line)
             line.substr(space + 1, slash - space - 1));
 
     space = line.find(' ', slash + 1);
-    src_user_ = line.substr(slash + 1, space - slash - 1);
+    std::string::size_type space2 = line.find(' ', space + 1);
+    src_user_ = line.substr(space + 1, space2 - space - 1);
     if (src_user_ == "-")
         src_user_.erase();
-
-    std::string::size_type space2 = line.find(' ', space + 1);
-    src_group_ = line.substr(space + 1, space2 - space - 1);
-    if (src_group_ == "-")
-        src_group_.erase();
 }
 
 inline const std::string &processed_access::get_url() const

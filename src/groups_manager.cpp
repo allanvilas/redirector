@@ -33,14 +33,3 @@ void groups_manager::load(const std::string &filename)
         }
     }
 }
-
-void groups_manager::resolve(processed_access &pa)
-{
-    const std::string &user(pa.get_src_user());
-    if (user.empty())
-        return;
-
-    std::map<std::string, std::string>::const_iterator it = users_.find(user);
-    if (it != users_.end())
-        pa.set_src_group(it->second);
-}

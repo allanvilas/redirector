@@ -142,9 +142,10 @@ const content_rule *content_ruleset::find_rule(const processed_access &pa)
 
 void content_ruleset::evaluate(processed_access &pa)
 {
-    if (utip_.get())
+    if (utip_.get() && pa.get_src_user().empty())
         utip_->resolve(pa);
-    groups_.resolve(pa);
+    if (!pa.get_src_user().empty())
+        groups_.resolve(pa);
 
     content_rule::fetch_reference_time();
     const content_rule *rule = find_rule(pa);

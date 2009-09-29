@@ -18,4 +18,11 @@ class groups_manager
         void unescape_spaces(std::string &name);
 };
 
+inline void groups_manager::resolve(processed_access &pa)
+{
+    std::map<std::string, std::string>::const_iterator it = users_.find(pa.get_src_user());
+    if (it != users_.end())
+        pa.set_src_group(it->second);
+}
+
 #endif
