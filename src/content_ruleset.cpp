@@ -120,7 +120,7 @@ inline void content_ruleset::send_error_page(const processed_access &pa)
     send_page(pa, g_config_manager.get_error_page());
 }
 
-const content_rule *content_ruleset::find_rule(const processed_access &pa)
+const content_rule *content_ruleset::find_rule(processed_access &pa)
 {
 #define CHECK_RULES(type) \
     do { \

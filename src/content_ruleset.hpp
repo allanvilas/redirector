@@ -40,9 +40,8 @@ class content_ruleset : private boost::noncopyable
         std::list<subnet_content_rule> subnet_list_;
         std::list<user_content_rule> user_list_;
 
-        void create_rule(const std::string &type,
-                std::list<std::string> &args);
-        const content_rule *find_rule(const processed_access &pa);
+        void create_rule(const std::string &type, std::list<std::string> &args);
+        const content_rule *find_rule(processed_access &pa);
 
         void send_allowed();
         void send_page(const processed_access &pa, const std::string &page);

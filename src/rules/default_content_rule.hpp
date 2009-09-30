@@ -13,7 +13,7 @@ class default_content_rule : public content_rule
         explicit default_content_rule(std::list<std::string> &args);
 
         void load(std::list<std::string> &args);
-        bool matches(const processed_access &pa) const;
+        bool matches(processed_access &pa) const;
 };
 
 inline default_content_rule::default_content_rule(std::list<std::string> &args)
@@ -28,7 +28,7 @@ inline void default_content_rule::load(std::list<std::string> &args)
     load_base(args);
 }
 
-inline bool default_content_rule::matches(const processed_access &pa) const
+inline bool default_content_rule::matches(processed_access &pa) const
 {
     return true;
 }

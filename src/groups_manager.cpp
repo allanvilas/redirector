@@ -29,7 +29,7 @@ void groups_manager::load(const std::string &filename)
         while (!iss.eof()) {
             std::string user;
             iss >> user;
-            users_[user] = group;
+            users_[user].push_back(group);
         }
     }
 }

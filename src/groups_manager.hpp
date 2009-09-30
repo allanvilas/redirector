@@ -1,6 +1,8 @@
 #ifndef GROUPS_H
 #define GROUPS_H
 
+#include <boost/foreach.hpp>
+#include <list>
 #include <map>
 #include <string>
 
@@ -13,16 +15,17 @@ class groups_manager
         void resolve(processed_access &pa);
 
     private:
-        std::map<std::string, std::string> users_;
+        typedef std::map<std::string, std::list<std::string> > users_map_t;
+        users_map_t users_;
 
         void unescape_spaces(std::string &name);
 };
 
 inline void groups_manager::resolve(processed_access &pa)
 {
-    std::map<std::string, std::string>::const_iterator it = users_.find(pa.get_src_user());
-    if (it != users_.end())
-        pa.set_src_group(it->second);
+    users_map_t::const_iterator it = users_.find(pa.get_src_user());
+    BOOST_FOREACH(const std::string &group, it->second)
+        pa.add_src_group(group);
 }
 
 #endif

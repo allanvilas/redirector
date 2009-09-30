@@ -16,5 +16,5 @@ void access_logger::log(const processed_access &pa, bool blocked,
     f << time(NULL) << ' ' << pa.get_url() << ' ' << (blocked ? '1' : '0')
       << ' ' << base_res << ' ' << pa.get_src_address().to_string() << ' '
       << (pa.get_src_user().empty() ? "-" : pa.get_src_user()) << ' '
-      << (pa.get_src_group().empty() ? "-" : pa.get_src_group()) << std::endl;
+      << (pa.get_matched_group().empty() ? "-" : pa.get_matched_group()) << std::endl;
 }

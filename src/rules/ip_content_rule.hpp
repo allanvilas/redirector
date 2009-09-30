@@ -14,7 +14,7 @@ class ip_content_rule : public content_rule
         explicit ip_content_rule(std::list<std::string> &args);
 
         void load(std::list<std::string> &args);
-        bool matches(const processed_access &pa) const;
+        bool matches(processed_access &pa) const;
 
     private:
         boost::asio::ip::address_v4 address_;
@@ -33,7 +33,7 @@ inline void ip_content_rule::load(std::list<std::string> &args)
     load_base(args);
 }
 
-inline bool ip_content_rule::matches(const processed_access &pa) const
+inline bool ip_content_rule::matches(processed_access &pa) const
 {
     return pa.get_src_address() == address_;
 }

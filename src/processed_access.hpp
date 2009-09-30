@@ -2,6 +2,7 @@
 #define ACCESS_HPP
 
 #include <boost/asio.hpp>
+#include <set>
 #include <string>
 
 class processed_access
@@ -11,17 +12,24 @@ class processed_access
 
         const std::string &get_url() const;
         const boost::asio::ip::address_v4 &get_src_address() const;
+
         const std::string &get_src_user() const;
-        const std::string &get_src_group() const;
+        const std::set<std::string> &get_src_groups() const;
+        const std::string &get_matched_group() const;
 
         void set_src_user(const std::string &user);
-        void set_src_group(const std::string &group);
+        void add_src_group(const std::string &group);
+        void set_matched_group(const std::string &group);
 
     private:
         std::string url_;
+
         boost::asio::ip::address_v4 src_address_;
+
         std::string src_user_;
-        std::string src_group_;
+
+        std::set<std::string> src_groups_;
+        std::string matched_group_;
 };
 
 inline processed_access::processed_access(const std::string &line)
@@ -56,9 +64,14 @@ inline const std::string &processed_access::get_src_user() const
     return src_user_;
 }
 
-inline const std::string &processed_access::get_src_group() const
+inline const std::set<std::string> &processed_access::get_src_groups() const
 {
-    return src_group_;
+    return src_groups_;
+}
+
+inline const std::string &processed_access::get_matched_group() const
+{
+    return matched_group_;
 }
 
 inline void processed_access::set_src_user(const std::string &user)
@@ -66,9 +79,14 @@ inline void processed_access::set_src_user(const std::string &user)
     src_user_ = user;
 }
 
-inline void processed_access::set_src_group(const std::string &group)
+inline void processed_access::add_src_group(const std::string &group)
 {
-    src_group_ = group;
+    src_groups_.insert(group);
+}
+
+inline void processed_access::set_matched_group(const std::string &group)
+{
+    matched_group_ = group;
 }
 
 #endif
