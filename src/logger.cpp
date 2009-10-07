@@ -1,12 +1,10 @@
-#include "logger.hpp"
-#undef LOG_INFO
-#undef LOG_ERR
-#undef LOG_WARN
-
 #include <cstdarg>
 #include <syslog.h>
 
 #include "config.hpp"
+
+#define __FROM_LOGGER_CPP__
+#include "logger.hpp"
 
 logger g_logger;
 

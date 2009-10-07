@@ -1,5 +1,5 @@
-#ifndef ACCESS_HPP
-#define ACCESS_HPP
+#ifndef PROCESSED_ACCESS_HPP
+#define PROCESSED_ACCESS_HPP
 
 #include <boost/asio.hpp>
 #include <set>

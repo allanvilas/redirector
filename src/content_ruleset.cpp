@@ -31,13 +31,13 @@ content_ruleset::content_ruleset()
 
 void content_ruleset::load(const std::string &filename)
 {
-    // Open the configuration file
+    // Open the rules file
     std::ifstream f(filename.c_str());
     if (!f.is_open())
         throw std::runtime_error("Failed to open for reading \
 (make sure it's accessible)");
 
-    // Parse the configuration file and create the appropriate rules
+    // Parse the rules file and create the appropriate rule objects
     int line_number = 0;
     std::string line;
     while (std::getline(f, line)) {

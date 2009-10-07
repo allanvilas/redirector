@@ -1,8 +1,8 @@
 #ifndef CONTENT_RULE_HPP
 #define CONTENT_RULE_HPP
 
-#include <list>
 #include <bitset>
+#include <list>
 #include <string>
 
 #include "interface_categories.hpp"

@@ -34,7 +34,7 @@ Arguments:\n\
   -c <file>   Use <file> as the configuration file\n\
   -g <file>   Use <file> as the groups file\n\
   -h          Display this usage information message\n\
-  -k          Parse the rules file\n\
+  -k          Only parse the rules file and exit\n\
   -l <file>   Use <file> as the log file\n\
   -r <file>   Use <file> as the rules file\n" << std::endl;
 }

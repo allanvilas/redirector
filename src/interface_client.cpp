@@ -32,7 +32,7 @@ inline bool interface_client::compare_custom(
     int i = 0;
     BOOST_FOREACH(char c, str) {
         if (c != '0') {
-            c -= '0';
+            c = c > '9' ? c - 'A' + 10 : c - '0';
             if (c & 1 << 0 && list[i * 4 + 3])
                 return true;
             else if (c & 1 << 1 && list[i * 4 + 2])
