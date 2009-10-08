@@ -1,3 +1,8 @@
+Dependências:
+
+- boost (system, thread) >=1.35.0
+- pthreads
+
 Diferenças em relação à versões anteriores do redirector:
 
 - Novas opções e opções não utilizadas no arquivo de configuração principal
