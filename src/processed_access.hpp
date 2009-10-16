@@ -2,6 +2,7 @@
 #define PROCESSED_ACCESS_HPP
 
 #include <boost/asio.hpp>
+#include <boost/foreach.hpp>
 #include <set>
 #include <string>
 
@@ -36,6 +37,15 @@ inline processed_access::processed_access(const std::string &line)
 {
     std::string::size_type space = line.find(' ');
     url_ = line.substr(0, space);
+
+    // Make sure the URL contains a valid path
+    int num_slashes = 0;
+    BOOST_FOREACH(char c, url_) {
+        if (c == '/' && ++num_slashes == 3)
+            break;
+    }
+    if (num_slashes < 3)
+        url_ += '/';
 
     std::string::size_type slash = line.find('/', space + 1);
     src_address_ = boost::asio::ip::address_v4::from_string(
