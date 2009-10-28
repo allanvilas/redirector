@@ -9,6 +9,7 @@
 #include <string>
 
 #include "content_rule.hpp"
+#include "logger.hpp"
 
 int content_rule::reference_day_, content_rule::reference_time_;
 
@@ -35,8 +36,12 @@ void content_rule::parse_custom_specs(const std::string &val)
         if (c == 'P' || c == 'D') {
             int idx = boost::lexical_cast<int>(last_number);
             last_number.erase();
-            if (idx < 0 || idx > NUM_CUSTOM_LISTS)
-                throw std::runtime_error("Custom list index out of range");
+
+            if (idx < 0 || idx >= NUM_CUSTOM_LISTS) {
+                LOG_WARN("Ignoring custom list specification above the limit (%d%c)", idx, c);
+                continue;
+            }
+
             if (c == 'P')
                 allowed_custom_.set(idx);
             else
