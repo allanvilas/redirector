@@ -93,7 +93,7 @@ void content_ruleset::send_page(const processed_access &pa,
 {
     BOOST_FOREACH(const std::string &prefix,
             g_config_manager.get_skipped_prefixes()) {
-        if (boost::algorithm::starts_with(prefix, pa.get_url())) {
+        if (boost::algorithm::starts_with(pa.get_url(), prefix)) {
             send_allowed();
             return;
         }
