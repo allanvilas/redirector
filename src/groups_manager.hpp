@@ -24,8 +24,10 @@ class groups_manager
 inline void groups_manager::resolve(processed_access &pa)
 {
     users_map_t::const_iterator it = users_.find(pa.get_src_user());
-    BOOST_FOREACH(const std::string &group, it->second)
-        pa.add_src_group(group);
+    if (it != users_.end()) {
+        BOOST_FOREACH(const std::string &group, it->second)
+            pa.add_src_group(group);
+    }
 }
 
 #endif
