@@ -2,6 +2,7 @@
 #define PROCESSED_ACCESS_HPP
 
 #include <boost/asio.hpp>
+#include <boost/foreach.hpp>
 #include <set>
 #include <string>
 
@@ -87,7 +88,20 @@ inline const std::set<std::string> &processed_access::get_src_groups() const
 
 inline const std::string &processed_access::get_matched_group() const
 {
-    return matched_group_;
+    if (!matched_group_.empty())
+        return matched_group_;
+
+    // If there's no matched group, find the first "real" group
+    // (i.e., not a group starting with a period, which is considered
+    // a hidden group)
+    BOOST_FOREACH(const std::string &group, src_groups_) {
+        if (group[0] != '.')
+            return group;
+    }
+
+    // If we still couldn't find it, return the hidden group if we
+    // have one, or the empty matched group otherwise
+    return src_groups_.empty() ? matched_group_ : *src_groups_.begin();
 }
 
 inline void processed_access::set_src_user(const std::string &user)
