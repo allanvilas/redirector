@@ -19,12 +19,12 @@ class config_manager : private boost::noncopyable
         const std::string &get_error_page() const;
 
         inline bool is_using_utip() const;
-        inline bool is_using_ip_lockdown() const;
+        inline bool is_using_subnet_lockdown() const;
 
         const std::list<std::string> &get_skipped_prefixes() const;
 
     private:
-        bool using_utip_, using_ip_lockdown_;
+        bool using_utip_, using_subnet_lockdown_;
         boost::asio::ip::tcp::endpoint interface_endpoint_, utip_endpoint_;
         std::string block_page_, license_page_, error_page_;
         std::list<std::string> skipped_prefixes_;
@@ -53,9 +53,9 @@ inline bool config_manager::is_using_utip() const
     return using_utip_;
 }
 
-inline bool config_manager::is_using_ip_lockdown() const
+inline bool config_manager::is_using_subnet_lockdown() const
 {
-    return using_ip_lockdown_;
+    return using_subnet_lockdown_;
 }
 
 inline const std::string &config_manager::get_block_page() const

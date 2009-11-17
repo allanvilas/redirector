@@ -152,7 +152,7 @@ void content_ruleset::evaluate(processed_access &pa)
     // and also check for IP lockdown
     if (!pa.get_src_user().empty()) {
         groups_.resolve(pa);
-        if (g_config_manager.is_using_ip_lockdown() && ip_lockdown_.is_blocked(pa)) {
+        if (g_config_manager.is_using_subnet_lockdown() && subnet_lockdown_.is_blocked(pa)) {
             g_access_logger.log(pa, true, DEFAULT_BASE_RES);
             send_block_page(pa, DEFAULT_BASE_RES);
             return;

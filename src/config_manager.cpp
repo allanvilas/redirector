@@ -33,9 +33,9 @@ void config_manager::load(const std::string &filename)
         parse_address(utip_address, utip_endpoint_, UTIP_PORT);
     }
 
-    // IPLOCKDOWN
-    if (!cr.get<bool>(using_ip_lockdown_, "iplockdown"))
-        using_ip_lockdown_ = false;
+    // SUBNETLOCKDOWN
+    if (!cr.get<bool>(using_subnet_lockdown_, "subnetlockdown"))
+        using_subnet_lockdown_ = false;
 
     // BLOCKPAGE
     cr.get<std::string>(block_page_, "blockpage");
