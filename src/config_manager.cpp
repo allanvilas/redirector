@@ -15,12 +15,14 @@ void config_manager::load(const std::string &filename)
     config_reader cr;
     cr.load(filename);
 
+    // SERVERNAME
     std::string interface_address;
     cr.get<std::string>(interface_address, "servername");
     if (interface_address.empty())
         interface_address = "127.0.0.1";
     parse_address(interface_address, interface_endpoint_, INTERFACE_PORT);
 
+    // DCAGENT
     std::string utip_address;
     cr.get<std::string>(utip_address, "dcagent");
     if (utip_address.empty() || utip_address == "none") {
@@ -31,22 +33,30 @@ void config_manager::load(const std::string &filename)
         parse_address(utip_address, utip_endpoint_, UTIP_PORT);
     }
 
+    // IPLOCKDOWN
+    if (!cr.get<bool>(using_ip_lockdown_, "iplockdown"))
+        using_ip_lockdown_ = false;
+
+    // BLOCKPAGE
     cr.get<std::string>(block_page_, "blockpage");
     if (block_page_.empty())
         throw std::runtime_error("The block page was not defined");
 
+    // LICENSEPAGE
     cr.get<std::string>(license_page_, "licensepage");
     if (license_page_.empty()) {
         LOG_WARN("The license page was not defined, using the block page");
         license_page_ = block_page_;
     }
 
+    // ERRORPAGE
     cr.get<std::string>(error_page_, "errorpage");
     if (error_page_.empty()) {
         LOG_WARN("The error page was not defined, using the block page");
         error_page_ = block_page_;
     }
 
+    // SKIPPEDPREFIXES
     std::string prefixes;
     cr.get<std::string>(prefixes, "skippedprefixes");
     tokenizer::tokenize(prefixes, skipped_prefixes_);

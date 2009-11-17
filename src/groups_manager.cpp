@@ -4,7 +4,6 @@
 #include <string>
 
 #include "groups_manager.hpp"
-#include "processed_access.hpp"
 
 void groups_manager::load(const std::string &filename)
 {

@@ -6,6 +6,7 @@
 #define DEFAULT_CONFIG_FILE "/var/etc/netfilter/redirector.conf"
 #define DEFAULT_RULES_FILE "/var/etc/netfilter/rules.conf"
 #define DEFAULT_GROUPS_FILE "/var/etc/netfilter/groups.conf"
+#define DEFAULT_IP_LOCKDOWN_FILE "/var/etc/netfilter/ip_lockdown.conf"
 #define DEFAULT_LOG_FILE "/var/log/netfilter.log"
 
 #define DEFAULT_RECV_BUFFER_LEN 1024

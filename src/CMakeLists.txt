@@ -42,6 +42,7 @@ set(redirector_SOURCES
     groups_manager.cpp
     interface_categories.cpp
     interface_client.cpp
+    ip_lockdown_manager.cpp
     logger.cpp
     main.cpp
     tcp_client.cpp
@@ -59,6 +60,7 @@ set(redirector_HEADERS
     groups_manager.hpp
     interface_categories.hpp
     interface_client.hpp
+    ip_lockdown_manager.hpp
     logger.hpp
     processed_access.hpp
     tcp_client.hpp

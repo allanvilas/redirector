@@ -34,6 +34,7 @@ Arguments:\n\
   -c <file>   Use <file> as the configuration file\n\
   -g <file>   Use <file> as the groups file\n\
   -h          Display this usage information message\n\
+  -i <file>   Use <file> as the IP lockdown file\n\
   -k          Only parse the rules file and exit\n\
   -l <file>   Use <file> as the log file\n\
   -r <file>   Use <file> as the rules file\n" << std::endl;
@@ -44,12 +45,13 @@ int main(int argc, char **argv)
     std::string config_file = DEFAULT_CONFIG_FILE;
     std::string rules_file = DEFAULT_RULES_FILE;
     std::string groups_file = DEFAULT_GROUPS_FILE;
+    std::string ip_lockdown_file = DEFAULT_IP_LOCKDOWN_FILE;
     std::string log_file = DEFAULT_LOG_FILE;
     bool parse_only = false;
 
     // Parse the command line arguments
     int c;
-    while ((c = getopt(argc, argv, "Vc:g:hkl:r:")) != -1) {
+    while ((c = getopt(argc, argv, "Vc:g:hi:kl:r:")) != -1) {
         switch (c)
         {
             case 'V':
@@ -67,6 +69,10 @@ int main(int argc, char **argv)
             case 'h':
                 show_usage(std::cout);
                 return EXIT_SUCCESS;
+
+            case 'i':
+                ip_lockdown_file = optarg;
+                break;
 
             case 'k':
                 parse_only = true;
@@ -110,8 +116,7 @@ int main(int argc, char **argv)
             g_config_manager.load(config_file);
         }
         catch (std::exception &e) {
-            LOG_ERR("FATAL: Error loading %s: %s",
-                    config_file.c_str(), e.what());
+            LOG_ERR("FATAL: Error loading %s: %s", config_file.c_str(), e.what());
             return EXIT_FAILURE;
         }
 
@@ -130,9 +135,19 @@ int main(int argc, char **argv)
             ruleset.load_groups(groups_file);
         }
         catch (std::exception &e) {
-            LOG_ERR("FATAL: Error loading %s: %s",
-                    groups_file.c_str(), e.what());
+            LOG_ERR("FATAL: Error loading %s: %s", groups_file.c_str(), e.what());
             return EXIT_FAILURE;
+        }
+
+        // Load the IP lockdown rules
+        if (g_config_manager.is_using_ip_lockdown()) {
+            try {
+                ruleset.load_ip_lockdown(ip_lockdown_file);
+            }
+            catch (std::exception &e) {
+                LOG_ERR("FATAL: Error loading %s: %s", ip_lockdown_file.c_str(), e.what());
+                return EXIT_FAILURE;
+            }
         }
 
         // Reset the SIGHUP flag or set up the signal handler

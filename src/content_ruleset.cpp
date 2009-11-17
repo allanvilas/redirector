@@ -22,6 +22,8 @@
 #include "tokenizer.hpp"
 #include "utip_client.hpp"
 
+#define DEFAULT_BASE_RES "0000000000000000"
+
 content_ruleset::content_ruleset()
     : interface_(g_config_manager.get_interface_endpoint())
 {
@@ -142,23 +144,35 @@ const content_rule *content_ruleset::find_rule(processed_access &pa)
 
 void content_ruleset::evaluate(processed_access &pa)
 {
+    // If there's no source user, try to resolve it with utip
     if (utip_.get() && pa.get_src_user().empty())
         utip_->resolve(pa);
-    if (!pa.get_src_user().empty())
-        groups_.resolve(pa);
 
+    // If there's an user now, try to resolve it to a group
+    // and also check for IP lockdown
+    if (!pa.get_src_user().empty()) {
+        groups_.resolve(pa);
+        if (g_config_manager.is_using_ip_lockdown() && ip_lockdown_.is_blocked(pa)) {
+            g_access_logger.log(pa, true, DEFAULT_BASE_RES);
+            send_block_page(pa, DEFAULT_BASE_RES);
+            return;
+        }
+    }
+
+    // Fetch the reference time and find the matching rule
     content_rule::fetch_reference_time();
     const content_rule *rule = find_rule(pa);
     if (!rule) {
-        g_access_logger.log(pa, false, "0000000000000000");
+        g_access_logger.log(pa, false, DEFAULT_BASE_RES);
         send_allowed();
         return;
     }
 
+    // Get the interface response
     std::string base_res;
-    interface_client::result_t res
-        = interface_.check(pa.get_url(), *rule, base_res);
+    interface_client::result_t res = interface_.check(pa.get_url(), *rule, base_res);
 
+    // Parse it and send our response
     switch (res) {
         case interface_client::ALLOWED:
             g_access_logger.log(pa, false, base_res);
