@@ -14,4 +14,4 @@ Diferenças em relação à versões anteriores do redirector:
 - Bloqueio de extensões tem precedência sobre o allow all
 - Múltiplos grupos são suportados
 - O protocolo das custom lists com a interface é diferente
-- IP lockdown (útil para provedores)
+- Subnet lockdown (útil para provedores)
