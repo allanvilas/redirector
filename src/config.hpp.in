@@ -7,6 +7,7 @@
 #define DEFAULT_RULES_FILE "/var/etc/netfilter/rules.conf"
 #define DEFAULT_GROUPS_FILE "/var/etc/netfilter/groups.conf"
 #define DEFAULT_SUBNET_LOCKDOWN_FILE "/var/etc/netfilter/subnet_lockdown.conf"
+#define DEFAULT_CUSTOM_BLOCK_PAGES_FILE "/var/etc/netfilter/block_pages.conf"
 #define DEFAULT_LOG_FILE "/var/log/netfilter.log"
 
 #define DEFAULT_RECV_BUFFER_LEN 1024

@@ -42,6 +42,10 @@ void config_manager::load(const std::string &filename)
     if (block_page_.empty())
         throw std::runtime_error("The block page was not defined");
 
+    // CUSTOMBLOCKPAGES
+    if (!cr.get<bool>(using_custom_block_pages_, "customblockpages"))
+        using_custom_block_pages_ = false;
+
     // LICENSEPAGE
     cr.get<std::string>(license_page_, "licensepage");
     if (license_page_.empty()) {

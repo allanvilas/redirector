@@ -1,6 +1,7 @@
 #include <boost/algorithm/string.hpp>
 #include <boost/foreach.hpp>
 #include <boost/lexical_cast.hpp>
+#include <boost/optional.hpp>
 #include <cstdio>
 #include <fstream>
 #include <iostream>
@@ -107,9 +108,15 @@ void content_ruleset::send_page(const processed_access &pa,
 inline void content_ruleset::send_block_page(const processed_access &pa,
         const std::string &base_res)
 {
-    send_page(pa, g_config_manager.get_block_page()
-            + "?URL=" + pa.get_url()
-            + "&Cats=" + base_res);
+    if (g_config_manager.is_using_custom_block_pages() && !pa.get_src_user().empty()) {
+        boost::optional<const std::string &> page = block_pages_.get_page(pa);
+        if (page) {
+            send_page(pa, *page + "?URL=" + pa.get_url() + "&Cats=" + base_res);
+            return;
+        }
+    }
+
+    send_page(pa, g_config_manager.get_block_page() + "?URL=" + pa.get_url() + "&Cats=" + base_res);
 }
 
 inline void content_ruleset::send_license_page(const processed_access &pa)

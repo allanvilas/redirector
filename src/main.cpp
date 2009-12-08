@@ -31,6 +31,7 @@ Usage: netfilter [args]\n\
 Arguments:\n\
 \n\
   -V          Display version information\n\
+  -b <file>   Use <file> as the custom block pages file\n\
   -c <file>   Use <file> as the configuration file\n\
   -g <file>   Use <file> as the groups file\n\
   -h          Display this usage information message\n\
@@ -46,17 +47,22 @@ int main(int argc, char **argv)
     std::string rules_file = DEFAULT_RULES_FILE;
     std::string groups_file = DEFAULT_GROUPS_FILE;
     std::string subnet_lockdown_file = DEFAULT_SUBNET_LOCKDOWN_FILE;
+    std::string custom_block_pages_file = DEFAULT_CUSTOM_BLOCK_PAGES_FILE;
     std::string log_file = DEFAULT_LOG_FILE;
     bool parse_only = false;
 
     // Parse the command line arguments
     int c;
-    while ((c = getopt(argc, argv, "Vc:g:hkl:r:s:")) != -1) {
+    while ((c = getopt(argc, argv, "Vb:c:g:hkl:r:s:")) != -1) {
         switch (c)
         {
             case 'V':
                 std::cout << REDIRECTOR_VERSION_STRING << std::endl;
                 return EXIT_SUCCESS;
+
+            case 'b':
+                custom_block_pages_file = optarg;
+                break;
 
             case 'c':
                 config_file = optarg;
@@ -146,6 +152,17 @@ int main(int argc, char **argv)
             }
             catch (std::exception &e) {
                 LOG_ERR("FATAL: Error loading %s: %s", subnet_lockdown_file.c_str(), e.what());
+                return EXIT_FAILURE;
+            }
+        }
+
+        // Load the custom block page rules
+        if (g_config_manager.is_using_custom_block_pages()) {
+            try {
+                ruleset.load_custom_block_pages(custom_block_pages_file);
+            }
+            catch (std::exception &e) {
+                LOG_ERR("FATAL: Error loading %s: %s", custom_block_pages_file.c_str(), e.what());
                 return EXIT_FAILURE;
             }
         }

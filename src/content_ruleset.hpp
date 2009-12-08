@@ -12,6 +12,7 @@
 #include "rules/range_content_rule.hpp"
 #include "rules/subnet_content_rule.hpp"
 #include "rules/user_content_rule.hpp"
+#include "block_page_manager.hpp"
 #include "content_rule.hpp"
 #include "groups_manager.hpp"
 #include "interface_client.hpp"
@@ -27,6 +28,7 @@ class content_ruleset : private boost::noncopyable
         void load(const std::string &filename);
         void load_groups(const std::string &filename);
         void load_subnet_lockdown(const std::string &filename);
+        void load_custom_block_pages(const std::string &filename);
 
         void evaluate(processed_access &pa);
 
@@ -35,6 +37,7 @@ class content_ruleset : private boost::noncopyable
         std::auto_ptr<utip_client> utip_;
         groups_manager groups_;
         subnet_lockdown_manager subnet_lockdown_;
+        block_page_manager block_pages_;
 
         std::list<default_content_rule> default_list_;
         std::list<group_content_rule> group_list_;
@@ -63,6 +66,11 @@ inline void content_ruleset::load_groups(const std::string &filename)
 inline void content_ruleset::load_subnet_lockdown(const std::string &filename)
 {
     subnet_lockdown_.load(filename);
+}
+
+inline void content_ruleset::load_custom_block_pages(const std::string &filename)
+{
+    block_pages_.load(filename);
 }
 
 #endif

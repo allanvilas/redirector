@@ -35,6 +35,7 @@ configure_file(config.hpp.in ${PROJECT_BINARY_DIR}/src/config.hpp)
 
 set(redirector_SOURCES
     access_logger.cpp
+    block_page_manager.cpp
     config_manager.cpp
     config_reader.cpp
     content_rule.cpp
@@ -51,6 +52,7 @@ set(redirector_SOURCES
 
 set(redirector_HEADERS
     access_logger.hpp
+    block_page_manager.hpp
     config.hpp
     config_manager.hpp
     config_reader.hpp
