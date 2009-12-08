@@ -100,8 +100,9 @@ int main(int argc, char **argv)
 
     // If we are in parse only mode, check if the rules file is valid
     if (parse_only) {
-        content_ruleset ruleset;
         try {
+            g_config_manager.load(config_file);
+            content_ruleset ruleset;
             ruleset.load(rules_file);
         }
         catch (std::exception &e) {
