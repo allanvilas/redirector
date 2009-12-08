@@ -9,6 +9,7 @@
 #include <string>
 
 #include "processed_access.hpp"
+#include "subnet.hpp"
 
 class subnet_lockdown_manager
 {
@@ -17,14 +18,7 @@ class subnet_lockdown_manager
         bool is_blocked(const processed_access &pa);
 
     private:
-        struct subnet_t {
-            unsigned long network;
-            unsigned long mask;
-
-            subnet_t(const std::string &str);
-        };
-
-        typedef std::map<std::string, std::list<subnet_t> > subnet_map_t;
+        typedef std::map<std::string, std::list<subnet> > subnet_map_t;
 
         std::set<boost::asio::ip::address_v4> skipped_;
         subnet_map_t user_subnets_;
@@ -41,8 +35,8 @@ inline bool subnet_lockdown_manager::is_blocked(const processed_access &pa)
     subnet_map_t::const_iterator it = user_subnets_.find(pa.get_src_user());
     if (it != user_subnets_.end()) {
         unsigned long src_ip = pa.get_src_address().to_ulong();
-        BOOST_FOREACH(const subnet_t &subnet, it->second) {
-            if ((src_ip & subnet.mask) == subnet.network)
+        BOOST_FOREACH(const subnet &s, it->second) {
+            if (s.matches(src_ip))
                 return false;
         }
         return true;
@@ -53,8 +47,8 @@ inline bool subnet_lockdown_manager::is_blocked(const processed_access &pa)
         it = group_subnets_.find(group);
         if (it != group_subnets_.end()) {
             unsigned long src_ip = pa.get_src_address().to_ulong();
-            BOOST_FOREACH(const subnet_t &subnet, it->second) {
-                if ((src_ip & subnet.mask) == subnet.network)
+            BOOST_FOREACH(const subnet &s, it->second) {
+                if (s.matches(src_ip))
                     return false;
             }
             return true;

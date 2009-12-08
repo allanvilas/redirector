@@ -44,10 +44,10 @@ set(redirector_SOURCES
     interface_client.cpp
     logger.cpp
     main.cpp
+    subnet.cpp
     subnet_lockdown_manager.cpp
     tcp_client.cpp
-    utip_client.cpp
-    rules/subnet_content_rule.cpp)
+    utip_client.cpp)
 
 set(redirector_HEADERS
     access_logger.hpp
@@ -62,6 +62,7 @@ set(redirector_HEADERS
     interface_client.hpp
     logger.hpp
     processed_access.hpp
+    subnet.hpp
     subnet_lockdown_manager.hpp
     tcp_client.hpp
     tokenizer.hpp

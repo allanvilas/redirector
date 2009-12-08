@@ -6,6 +6,7 @@
 
 #include "content_rule.hpp"
 #include "processed_access.hpp"
+#include "subnet.hpp"
 
 class subnet_content_rule : public content_rule
 {
@@ -16,7 +17,7 @@ class subnet_content_rule : public content_rule
         bool matches(processed_access &pa) const;
 
     private:
-        unsigned long network_, mask_;
+        subnet m_subnet;
 };
 
 inline subnet_content_rule::subnet_content_rule(std::list<std::string> &args)
@@ -24,9 +25,19 @@ inline subnet_content_rule::subnet_content_rule(std::list<std::string> &args)
     load(args);
 }
 
+inline void subnet_content_rule::load(std::list<std::string> &args)
+{
+    require_args(args, 1);
+
+    m_subnet.load(args.front());
+
+    args.pop_front();
+    load_base(args);
+}
+
 inline bool subnet_content_rule::matches(processed_access &pa) const
 {
-    return (pa.get_src_address().to_ulong() & mask_) == network_;
+    return m_subnet.matches(pa.get_src_address().to_ulong());
 }
 
 #endif
