@@ -4,13 +4,14 @@
 #include <boost/array.hpp>
 #include <string>
 
+#include "query_result.hpp"
+
 class interface_categories
 {
     public:
         static const int NUM_CATEGORIES = 80;
-        static const int NUM_SELECTABLE_CATEGORIES = 64;
 
-        typedef boost::array<char, NUM_SELECTABLE_CATEGORIES / 8> cat_array_t;
+        typedef boost::array<uint8_t, NUM_CATEGORIES / 8> cat_array_t;
 
         void load(const std::string &str);
 
@@ -23,10 +24,10 @@ class interface_categories
 
         const cat_array_t &get_cats() const;
 
-        bool intersects(const std::string &res) const;
+        bool intersects(const uint8_t *bitset, size_t bitset_len, query_result &qr) const;
 
-        bool is_whitelist_set(const std::string &res) const;
-        bool is_blacklist_set(const std::string &res) const;
+        bool is_whitelist_set(const uint8_t *bitset, size_t bitset_len) const;
+        bool is_blacklist_set(const uint8_t *bitset, size_t bitset_len) const;
 
     private:
         static const int CATEGORY_BLACKLIST = 23;
@@ -41,6 +42,7 @@ class interface_categories
         cat_array_t cats_;
         bool all_allowed_, all_blocked_;
         bool binary_blocked_, audio_blocked_, video_blocked_;
+        bool whitelist_selected_, blacklist_selected_;
 };
 
 inline bool interface_categories::is_all_allowed() const
@@ -74,37 +76,20 @@ inline const interface_categories::cat_array_t
     return cats_;
 }
 
-inline bool interface_categories::intersects(const std::string &res) const
+inline bool interface_categories::is_whitelist_set(const uint8_t *bitset, size_t bitset_len) const
 {
-    for (int i = 0; i < NUM_SELECTABLE_CATEGORIES / 4; ++i) {
-        int nibble_res = res[i] >= 'A' ? res[i] - 'A' + 10 : res[i] - '0';
-        for (int j = 0; j < 4; ++j) {
-            int num_cat = i * 4 + j;
-            if (num_cat == CATEGORY_WHITELIST || num_cat == CATEGORY_BLACKLIST)
-                continue;
-            int byte_cat = num_cat / 8;
-            int bit_cat = 1 << (num_cat % 8);
-            int bit_res = 1 << (3 - j);
-            if ((nibble_res & bit_res) && (cats_[byte_cat] & bit_cat))
-                return true;
-        }
-    }
-
-    return false;
+    if (whitelist_selected_ && bitset_len >= CATEGORY_WHITELIST / 8)
+        return bitset[CATEGORY_WHITELIST / 8] & bitset[CATEGORY_WHITELIST % 8];
+    else
+        return false;
 }
 
-inline bool interface_categories::is_whitelist_set(const std::string &res) const
+inline bool interface_categories::is_blacklist_set(const uint8_t *bitset, size_t bitset_len) const
 {
-    char c = res[CATEGORY_WHITELIST / 4];
-    int nibble = c >= 'A' ? c - 'A' + 10 : c - '0';
-    return nibble & (1 << (3 - CATEGORY_WHITELIST % 4));
-}
-
-inline bool interface_categories::is_blacklist_set(const std::string &res) const
-{
-    char c = res[CATEGORY_BLACKLIST / 4];
-    int nibble = c >= 'A' ? c - 'A' + 10 : c - '0';
-    return nibble & (1 << (3 - CATEGORY_BLACKLIST % 4));
+    if (blacklist_selected_ && bitset_len >= CATEGORY_BLACKLIST / 8)
+        return bitset[CATEGORY_BLACKLIST / 8] & bitset[CATEGORY_BLACKLIST % 8];
+    else
+        return false;
 }
 
 #endif

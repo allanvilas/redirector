@@ -1,163 +1,235 @@
 #include <boost/system/error_code.hpp>
-#include <boost/asio.hpp>
-#include <boost/foreach.hpp>
-#include <algorithm>
-#include <iostream>
+#include <arpa/inet.h>
+#include <boost/bind.hpp>
+#include <cassert>
+#include <cstring>
 #include <string>
 
-#include "access_logger.hpp"
 #include "config.hpp"
-#include "config_manager.hpp"
 #include "content_rule.hpp"
-#include "extension_filter.hpp"
-#include "interface_categories.hpp"
-#include "interface_client.hpp"
 #include "logger.hpp"
+#include "interface_client.hpp"
+#include "interface_categories.hpp"
+#include "query_result.hpp"
 
-interface_client::interface_client(
-        const boost::asio::ip::tcp::endpoint &endpoint)
-    : tcp_client(INTERFACE_RECV_BUFFER_LEN, INTERFACE_TIMEOUT_SECS),
-      buffer_(INTERFACE_SEND_BUFFER_LEN)
+interface_client::interface_client()
 {
-    optional_ec_t ec;
-    connect(ec, endpoint);
-    if (ec && *ec)
-        LOG_WARN("Interface connection error: %s", ec->message().c_str());
+    boost::system::error_code ec;
+    connect(ec);
+    if (ec)
+        LOG_WARN("Interface connection error: %s", ec.message().c_str());
 }
 
-inline bool interface_client::compare_custom(
-        const content_rule::custom_bitset_t &list,
-        const std::string &str)
+void interface_client::check(const std::string &url, const content_rule &rule, query_result &qr)
 {
-    int i = 0;
-    BOOST_FOREACH(char c, str) {
-        if (c != '0') {
-            c = c > '9' ? c - 'A' + 10 : c - '0';
-            if (c & 1 << 0 && list[i * 4 + 3])
-                return true;
-            else if (c & 1 << 1 && list[i * 4 + 2])
-                return true;
-            else if (c & 1 << 2 && list[i * 4 + 1])
-                return true;
-            else if (c & 1 << 3 && list[i * 4])
-                return true;
-        }
-        ++i;
-    }
-
-    return false;
-}
-
-interface_client::result_t interface_client::check(const std::string &url,
-        const content_rule &rule, std::string &base_res)
-{
-    optional_ec_t ec;
+    assert(!url.empty());
 
     // Try to connect if we aren't connected already
-    if (!is_connected()) {
-        connect(ec, g_config_manager.get_interface_endpoint());
-        if (ec && *ec) {
-            LOG_WARN("Interface connection error: %s", ec->message().c_str());
-            return COMMUNICATION_ERROR;
-        }
+    boost::system::error_code ec;
+    reconnect_if_needed(ec);
+    if (ec) {
+        LOG_WARN("Interface connection error: %s", ec.message().c_str());
+        qr.configure(query_result::ERROR_COMMUNICATION);
+        return;
     }
 
-    // Prepare the write buffer
-    const interface_categories::cat_array_t &cats
-        = rule.get_base_cats().get_cats();
-    if (buffer_.size() < url.size() + cats.size() + 1)
-        buffer_.resize(url.size() + cats.size() + 1);
-    std::copy(rule.get_base_cats().get_cats().begin(),
-            rule.get_base_cats().get_cats().end(),
-            buffer_.begin());
-    std::copy(url.begin(), url.end(), buffer_.begin() + cats.size());
-    buffer_[url.size() + cats.size()] = '\n';
+    // Prepare the packet payload
+    uint8_t *payload = &m_buffer[sizeof(request_header_t)];
+    *reinterpret_cast<uint16_t *>(payload) = 0;
+    size_t payload_idx = 2;
 
-    // Write the categories and the URL, followed by the terminator
-    write(ec, boost::asio::buffer(&buffer_[0], url.size() + cats.size() + 1));
-    if (ec && *ec) {
-        LOG_WARN("Interface write error: %s", ec->message().c_str());
+    // Add the base lists
+    size_t num_base_bytes = interface_categories::NUM_CATEGORIES / 8;
+    *reinterpret_cast<uint16_t *>(&payload[payload_idx]) = htons(num_base_bytes);
+    memcpy(&payload[payload_idx + 2], &rule.get_base_cats().get_cats()[0], num_base_bytes);
+    payload_idx += 2 + num_base_bytes;
+
+    // Add the custom lists
+    size_t num_custom_bytes = INTERFACE_MAX_CUSTOM_LISTS / 8;
+    reinterpret_cast<uint16_t *>(&payload[payload_idx])[0] = htons(num_custom_bytes);
+    memcpy(&payload[payload_idx + 2], &rule.get_mixed_custom(), num_custom_bytes);
+    payload_idx += 2 + num_custom_bytes;
+
+    // Add the URL
+    *reinterpret_cast<uint16_t *>(&payload[payload_idx]) = htons(url.size());
+    memcpy(&payload[payload_idx + 2], url.c_str(), url.size());
+    payload_idx += 2 + url.size();
+
+    // Prepare the packet header
+    request_header_t *req_h = reinterpret_cast<request_header_t *>(&m_buffer[0]);
+    req_h->magic = htons(INTERFACE_REQUEST_MAGIC);
+    req_h->version = htons(INTERFACE_PROTOCOL_VERSION);
+    req_h->payload_len = htonl(payload_idx);
+
+    // Send the request
+    write_all(sizeof(request_header_t) + payload_idx, ec);
+    if (ec) {
+        LOG_WARN("Interface write error: %s", ec.message().c_str());
         disconnect();
-        return COMMUNICATION_ERROR;
+        qr.configure(query_result::ERROR_COMMUNICATION);
+        return;
     }
 
-    // Read until a vertical tab is found
-    streambuf_.consume(streambuf_.size());
-    read(ec, '\v');
-    if (ec && *ec) {
-        LOG_WARN("Interface read error: %s", ec->message().c_str());
+    // Read the response header
+    response_header_t res_h;
+    read_into(res_h, ec);
+    if (ec) {
+        LOG_WARN("Interface read error: %s", ec.message().c_str());
         disconnect();
-        return COMMUNICATION_ERROR;
+        qr.configure(query_result::ERROR_COMMUNICATION);
+        return;
     }
 
-    // Create an istream based on the read data
-    std::istream in(&streambuf_);
+    // Check the magic number
+    if (res_h.magic != htons(INTERFACE_RESPONSE_MAGIC)) {
+        LOG_WARN("Interface read error: Bad response magic");
+        disconnect();
+        qr.configure(query_result::ERROR_COMMUNICATION);
+        return;
+    }
 
-    // Check for the special case of a license problem
-    if (streambuf_.size() == 5) {
-        char res[4];
-        in.read(res, 4);
-        if (res[0] == 'E' && res[1] == 'X' && res[2] == 'P' && res[3] == 'L') {
-            return LICENSE_ISSUE;
-        }
-        else {
+    // Check the response code
+    switch (ntohs(res_h.response_code))
+    {
+        case RESPONSE_CODE_OK:
+            break;
+
+        case RESPONSE_CODE_LICENSE_EXPIRED:
+            qr.configure(query_result::ERROR_LICENSE);
+            return;
+
+        default:
+            LOG_WARN("Interface read error: Unknown response code");
             disconnect();
-            return COMMUNICATION_ERROR;
-        }
+        case RESPONSE_CODE_ERROR:
+            qr.configure(query_result::ERROR_GENERAL);
+            return;
     }
 
-    // Now we need exactly 86 bytes for the protocol
-    else if (streambuf_.size() != 4 + 2
-            + content_rule::NUM_CUSTOM_LISTS / 4
-            + interface_categories::NUM_SELECTABLE_CATEGORIES / 4) {
-        LOG_WARN("Interface protocol mismatch");
+    // Validate the payload length
+    size_t payload_len = ntohl(res_h.payload_len);
+    if (payload_len < 6) {
+        LOG_WARN("Interface read error: Payload is too short");
         disconnect();
-        return COMMUNICATION_ERROR;
+        qr.configure(query_result::ERROR_COMMUNICATION);
     }
 
-    // Fetch the return value and the bitsets
-    char r[4];
-    std::string custom_res;
-    in.read(r, 4);
-    getline(in, base_res, '*');
-    getline(in, custom_res, '\v');
-    if (base_res.size() != interface_categories::NUM_SELECTABLE_CATEGORIES / 4
-            || custom_res.size() != content_rule::NUM_CUSTOM_LISTS / 4) {
-        LOG_WARN("Interface protocol mismatch");
+    // Read the payload
+    read_all(payload_len, ec);
+    if (ec) {
+        LOG_WARN("Interface read error: %s", ec.message().c_str());
         disconnect();
-        return COMMUNICATION_ERROR;
+        qr.configure(query_result::ERROR_COMMUNICATION);
+        return;
     }
+
+#define GET_UINT16(offset) ntohs(*reinterpret_cast<uint16_t *>(&m_buffer[offset]))
+
+    size_t idx;
+
+    // Find the options bitset
+    uint16_t options_len = GET_UINT16(0);
+    if ((idx = 2 + options_len) > payload_len) {
+        LOG_WARN("Interface read error: Options bitset is too big");
+        disconnect();
+        qr.configure(query_result::ERROR_COMMUNICATION);
+        return;
+    }
+
+    // Find the categories bitset
+    uint16_t cats_len = GET_UINT16(idx);
+    if ((idx += 2 + cats_len) > payload_len) {
+        LOG_WARN("Interface read error: Categories bitset is too big");
+        disconnect();
+        qr.configure(query_result::ERROR_COMMUNICATION);
+        return;
+    }
+
+    // Find the custom lists bitset
+    uint16_t custom_len = GET_UINT16(idx);
+    if (idx + 2 + custom_len > payload_len) {
+        LOG_WARN("Interface read error: Custom bitset is too big");
+        disconnect();
+        qr.configure(query_result::ERROR_COMMUNICATION);
+        return;
+    }
+
+    const interface_categories &bcats = rule.get_base_cats();
 
     // Calculate the initial veredict based on the interface response
-    const interface_categories &bcats = rule.get_base_cats();
-    interface_client::result_t veredict = bcats.intersects(base_res) ? BLOCKED : ALLOWED;
+    bool will_block = false;
+    if (cats_len) {
+        uint8_t *cats_bitset = &m_buffer[2 + options_len + 2];
+        will_block = bcats.intersects(cats_bitset, cats_len, qr);
+    }
 
     // Check for extension block
-    if (veredict == ALLOWED && ext_.load(url)) {
-        if ((bcats.is_binary_ext_blocked() && ext_.is_binary())
-                || (bcats.is_audio_ext_blocked() && ext_.is_audio())
-                || (bcats.is_video_ext_blocked() && ext_.is_video()))
-            veredict = BLOCKED;
+    if (!will_block && m_ext.load(url)) {
+        if ((bcats.is_binary_ext_blocked() && m_ext.is_binary())
+                || (bcats.is_audio_ext_blocked() && m_ext.is_audio())
+                || (bcats.is_video_ext_blocked() && m_ext.is_video())) {
+            qr.configure(query_result::BLOCKED_EXTENSION);
+            will_block = true;
+        }
     }
 
     // Check the block and allow all rules (they're mutually exclusive, their
     // representation in the bitset is misleading)
-    if (veredict == BLOCKED && rule.get_base_cats().is_all_allowed())
-        veredict = ALLOWED;
-    else if (veredict == ALLOWED && rule.get_base_cats().is_all_blocked())
-        veredict = BLOCKED;
+    if (will_block && bcats.is_all_allowed()) {
+        qr.configure(query_result::ALLOWED_ALL_ALLOWED);
+        will_block = false;
+    }
+    else if (!will_block && bcats.is_all_blocked()) {
+        qr.configure(query_result::BLOCKED_ALL_BLOCKED);
+        will_block = true;
+    }
 
     // Check the black and white lists
-    if (veredict == ALLOWED && rule.get_base_cats().is_blacklist_set(base_res))
-        veredict = BLOCKED;
-    if (veredict == BLOCKED && rule.get_base_cats().is_whitelist_set(base_res))
-        veredict = ALLOWED;
+    if (cats_len) {
+        uint8_t *cats_bitset = &m_buffer[2 + options_len + 2];
+        if (!will_block && bcats.is_blacklist_set(cats_bitset, cats_len)) {
+            qr.configure(query_result::BLOCKED_BLACKLIST);
+            will_block = true;
+        }
+        if (will_block && bcats.is_whitelist_set(cats_bitset, cats_len)) {
+            qr.configure(query_result::ALLOWED_WHITELIST);
+            will_block = false;
+        }
+    }
 
     // Check the blocked and allowed custom lists
-    if (veredict == ALLOWED && compare_custom(rule.get_blocked_custom(), custom_res))
-        veredict = BLOCKED;
-    if (veredict == BLOCKED && compare_custom(rule.get_allowed_custom(), custom_res))
-        veredict = ALLOWED;
+    if (custom_len) {
+        uint8_t *custom_bitset = &m_buffer[2 + options_len + 2 + cats_len + 2];
+        if (!will_block) {
+            will_block = check_custom(&rule.get_blocked_custom()[0], custom_bitset,
+                    custom_len, boost::bind(&query_result::configure_index, &qr,
+                        query_result::ALLOWED_CUSTOM_LIST, _1));
+        }
+        if (will_block) {
+            will_block = !check_custom(&rule.get_allowed_custom()[0], custom_bitset,
+                    custom_len, boost::bind(&query_result::configure_index, &qr,
+                        query_result::ALLOWED_CUSTOM_LIST, _1));
+        }
+    }
+}
 
-    return veredict;
+template<typename F>
+inline bool interface_client::check_custom(const uint8_t *selected_bitset,
+                                           const uint8_t *bitset,
+                                           size_t bitset_len,
+                                           F f)
+{
+    bool matched = false;
+    size_t list_idx = 0;
+    for (size_t byte = 0; byte < INTERFACE_MAX_CUSTOM_LISTS / 8 && byte < bitset_len; ++byte) {
+        for (int bit = 0x01; bit != 0x100; bit <<= 1) {
+            if ((selected_bitset[byte] & bit) && (bitset[byte] & bit)) {
+                f(list_idx);
+                matched = true;
+            }
+            ++list_idx;
+        }
+    }
+
+    return matched;
 }

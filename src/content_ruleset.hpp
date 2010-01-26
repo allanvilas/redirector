@@ -17,6 +17,7 @@
 #include "groups_manager.hpp"
 #include "interface_client.hpp"
 #include "processed_access.hpp"
+#include "query_result.hpp"
 #include "subnet_lockdown_manager.hpp"
 #include "utip_client.hpp"
 
@@ -52,8 +53,7 @@ class content_ruleset : private boost::noncopyable
         void send_allowed();
         void send_page(const processed_access &pa, const std::string &page);
 
-        void send_block_page(const processed_access &pa,
-                const std::string &base_res);
+        void send_block_page(const processed_access &pa, const query_result &qr);
         void send_license_page(const processed_access &pa);
         void send_error_page(const processed_access &pa);
 };

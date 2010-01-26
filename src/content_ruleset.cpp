@@ -20,13 +20,11 @@
 #include "content_rule.hpp"
 #include "content_ruleset.hpp"
 #include "interface_client.hpp"
+#include "query_result.hpp"
 #include "tokenizer.hpp"
 #include "utip_client.hpp"
 
-#define DEFAULT_BASE_RES "0000000000000000"
-
 content_ruleset::content_ruleset()
-    : interface_(g_config_manager.get_interface_endpoint())
 {
     if (g_config_manager.is_using_utip())
         utip_.reset(new utip_client(g_config_manager.get_utip_endpoint()));
@@ -94,8 +92,7 @@ inline void content_ruleset::send_allowed()
 void content_ruleset::send_page(const processed_access &pa,
         const std::string &page)
 {
-    BOOST_FOREACH(const std::string &prefix,
-            g_config_manager.get_skipped_prefixes()) {
+    BOOST_FOREACH(const std::string &prefix, g_config_manager.get_skipped_prefixes()) {
         if (boost::algorithm::starts_with(pa.get_url(), prefix)) {
             send_allowed();
             return;
@@ -105,18 +102,32 @@ void content_ruleset::send_page(const processed_access &pa,
     std::cout << "302:" << page << std::endl;
 }
 
-inline void content_ruleset::send_block_page(const processed_access &pa,
-        const std::string &base_res)
+inline void content_ruleset::send_block_page(const processed_access &pa, const query_result &qr)
 {
+    // Define the base page
+    std::string page;
     if (g_config_manager.is_using_custom_block_pages() && !pa.get_src_user().empty()) {
-        boost::optional<const std::string &> page = block_pages_.get_page(pa);
-        if (page) {
-            send_page(pa, *page + "?URL=" + pa.get_url() + "&Cats=" + base_res);
-            return;
-        }
+        boost::optional<const std::string &> custom_page = block_pages_.get_page(pa);
+        if (custom_page)
+            page = *custom_page;
+    }
+    // Add the arguments
+    page += "?url" + pa.get_url();
+    page += "&reason=" + qr.result();
+
+    // Add the matched indices
+    page += "&match=";
+    bool first = true;
+    BOOST_FOREACH(size_t idx, qr.matched_indices()) {
+        if (first)
+            first = false;
+        else
+            page += ',';
+        page += boost::lexical_cast<std::string>(idx);
     }
 
-    send_page(pa, g_config_manager.get_block_page() + "?URL=" + pa.get_url() + "&Cats=" + base_res);
+    // Send it away
+    send_page(pa, page);
 }
 
 inline void content_ruleset::send_license_page(const processed_access &pa)
@@ -155,13 +166,13 @@ void content_ruleset::evaluate(processed_access &pa)
     if (utip_.get() && pa.get_src_user().empty())
         utip_->resolve(pa);
 
-    // If there's an user now, try to resolve it to a group
-    // and also check for IP lockdown
+    // If there's an user now, try to resolve it to a group and also check for IP lockdown
     if (!pa.get_src_user().empty()) {
         groups_.resolve(pa);
         if (g_config_manager.is_using_subnet_lockdown() && subnet_lockdown_.is_blocked(pa)) {
-            g_access_logger.log(pa, true, DEFAULT_BASE_RES);
-            send_block_page(pa, DEFAULT_BASE_RES);
+            query_result qr(query_result::BLOCKED_SUBNET_LOCKDOWN);
+            g_access_logger.log(pa, qr);
+            send_block_page(pa, qr);
             return;
         }
     }
@@ -170,30 +181,43 @@ void content_ruleset::evaluate(processed_access &pa)
     content_rule::fetch_reference_time();
     const content_rule *rule = find_rule(pa);
     if (!rule) {
-        g_access_logger.log(pa, false, DEFAULT_BASE_RES);
+        g_access_logger.log(pa, query_result(query_result::ALLOWED_NO_RULE));
         send_allowed();
         return;
     }
 
     // Get the interface response
-    std::string base_res;
-    interface_client::result_t res = interface_.check(pa.get_url(), *rule, base_res);
+    query_result qr;
+    interface_.check(pa.get_url(), *rule, qr);
 
     // Parse it and send our response
-    switch (res) {
-        case interface_client::ALLOWED:
-            g_access_logger.log(pa, false, base_res);
+    switch (qr.result()) {
+        case query_result::ALLOWED_NO_MATCH:
+        case query_result::ALLOWED_WHITELIST:
+        case query_result::ALLOWED_CUSTOM_LIST:
+        case query_result::ALLOWED_ALL_ALLOWED:
             send_allowed();
             break;
-        case interface_client::BLOCKED:
-            g_access_logger.log(pa, true, base_res);
-            send_block_page(pa, base_res);
+
+        case query_result::BLOCKED_MATCH:
+        case query_result::BLOCKED_BLACKLIST:
+        case query_result::BLOCKED_CUSTOM_LIST:
+        case query_result::BLOCKED_ALL_BLOCKED:
+        case query_result::BLOCKED_EXTENSION:
+            send_block_page(pa, qr);
             break;
-        case interface_client::COMMUNICATION_ERROR:
+
+        case query_result::ERROR_LICENSE:
+            send_license_page(pa);
+            break;
+
+        case query_result::ERROR_COMMUNICATION:
+        case query_result::ERROR_GENERAL:
             send_error_page(pa);
             break;
-        case interface_client::LICENSE_ISSUE:
-            send_license_page(pa);
+
+        default:
+            assert(false);
             break;
     }
 }

@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <string>
 
+#include "config.hpp"
 #include "content_rule.hpp"
 #include "logger.hpp"
 
@@ -28,24 +29,31 @@ void content_rule::parse_base_specs(const std::string &val)
 
 void content_rule::parse_custom_specs(const std::string &val)
 {
+    allowed_custom_.assign(0);
+    blocked_custom_.assign(0);
+    mixed_custom_.assign(0);
+
     if (val.empty() || val == "X")
         return;
 
     std::string last_number;
     BOOST_FOREACH(char c, val) {
         if (c == 'P' || c == 'D') {
-            int idx = boost::lexical_cast<int>(last_number);
+            size_t idx = boost::lexical_cast<size_t>(last_number);
             last_number.erase();
 
-            if (idx < 0 || idx >= NUM_CUSTOM_LISTS) {
-                LOG_WARN("Ignoring custom list specification above the limit (%d%c)", idx, c);
+            if (idx >= INTERFACE_MAX_CUSTOM_LISTS) {
+                LOG_WARN("Ignoring custom list specification above the limit (%u%c)", idx, c);
                 continue;
             }
 
+            size_t byte = idx / 8;
+            int bit = idx % 8;
             if (c == 'P')
-                allowed_custom_.set(idx);
+                allowed_custom_[byte] |= bit;
             else
-                blocked_custom_.set(idx);
+                blocked_custom_[byte] |= bit;
+            mixed_custom_[byte] |= bit;
         }
         else {
             last_number += c;

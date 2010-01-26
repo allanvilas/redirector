@@ -1,6 +1,6 @@
 Dependências:
 
-- boost (system, thread) >=1.35.0
+- boost (system, thread e os headers de regex) >=1.35.0
 - pthreads
 
 Diferenças em relação à versões anteriores do redirector:

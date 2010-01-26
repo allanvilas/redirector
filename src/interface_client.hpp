@@ -3,32 +3,54 @@
 
 #include <boost/asio.hpp>
 #include <string>
-#include <vector>
 
+#include "config.hpp"
+#include "config_manager.hpp"
 #include "content_rule.hpp"
 #include "extension_filter.hpp"
-#include "tcp_client.hpp"
+#include "query_result.hpp"
+#include "stream_client.hpp"
 
-class interface_client : private tcp_client
+class interface_client
+    : public stream_client<boost::asio::ip::tcp, INTERFACE_BUFFER_LEN, INTERFACE_TIMEOUT_SECS>
 {
     public:
-        enum result_t {
-            ALLOWED,
-            BLOCKED,
-            COMMUNICATION_ERROR,
-            LICENSE_ISSUE
-        };
+        interface_client();
 
-        interface_client(const boost::asio::ip::tcp::endpoint &endpoint);
-
-        bool compare_custom(const content_rule::custom_bitset_t &list,
-                const std::string &str);
-        result_t check(const std::string &url,
-                const content_rule &rule, std::string &base_res);
+        void check(const std::string &url, const content_rule &rule, query_result &qr);
 
     private:
-        std::vector<char> buffer_;
-        extension_filter ext_;
+        enum {
+            RESPONSE_CODE_OK = 0x0000,
+            RESPONSE_CODE_LICENSE_EXPIRED = 0x0001,
+            RESPONSE_CODE_ERROR = 0x0002
+        };
+
+        struct request_header_t
+        {
+            uint16_t magic;
+            uint16_t version;
+            uint32_t payload_len;
+        } __attribute__((__packed__));
+
+        struct response_header_t
+        {
+            uint16_t magic;
+            uint16_t version;
+            uint16_t response_code;
+            uint32_t payload_len;
+        } __attribute__((__packed__));
+
+        extension_filter m_ext;
+
+        const boost::asio::ip::tcp::endpoint &endpoint() const
+        {
+            return g_config_manager.get_interface_endpoint();
+        }
+
+        template<typename F>
+        bool check_custom(const uint8_t *selected_bitset,
+                const uint8_t *bitset, size_t bitset_len, F f);
 };
 
 #endif
