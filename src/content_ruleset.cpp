@@ -200,6 +200,7 @@ void content_ruleset::evaluate(processed_access &pa)
         case query_result::ALLOWED_WHITELIST:
         case query_result::ALLOWED_CUSTOM_LIST:
         case query_result::ALLOWED_ALL_ALLOWED:
+            g_access_logger.log(pa, qr);
             send_allowed();
             break;
 
@@ -208,6 +209,7 @@ void content_ruleset::evaluate(processed_access &pa)
         case query_result::BLOCKED_CUSTOM_LIST:
         case query_result::BLOCKED_ALL_BLOCKED:
         case query_result::BLOCKED_EXTENSION:
+            g_access_logger.log(pa, qr);
             send_block_page(pa, qr);
             break;
 
