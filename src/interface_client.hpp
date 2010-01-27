@@ -12,7 +12,13 @@
 #include "stream_client.hpp"
 
 class interface_client
-    : public stream_client<boost::asio::ip::tcp, INTERFACE_BUFFER_LEN, INTERFACE_TIMEOUT_SECS>
+    : public stream_client<
+#ifdef INTERFACE_USING_LOCAL_SOCKET
+          boost::asio::local::stream_protocol,
+#else
+          boost::asio::ip::tcp,
+#endif
+          INTERFACE_BUFFER_LEN, INTERFACE_TIMEOUT_SECS>
 {
     public:
         interface_client();
@@ -43,7 +49,11 @@ class interface_client
 
         extension_filter m_ext;
 
+#ifdef INTERFACE_USING_LOCAL_SOCKET
+        const boost::asio::local::stream_protocol::endpoint &endpoint() const
+#else
         const boost::asio::ip::tcp::endpoint &endpoint() const
+#endif
         {
             return g_config_manager.get_interface_endpoint();
         }

@@ -20,7 +20,11 @@ void config_manager::load(const std::string &filename)
     cr.get<std::string>(interface_address, "servername");
     if (interface_address.empty())
         interface_address = "127.0.0.1";
+#ifdef INTERFACE_USING_LOCAL_SOCKET
+    interface_endpoint_.path(interface_address);
+#else
     parse_address(interface_address, interface_endpoint_, INTERFACE_PORT);
+#endif
 
     // DCAGENT
     std::string utip_address;
@@ -30,7 +34,11 @@ void config_manager::load(const std::string &filename)
     }
     else {
         using_utip_ = true;
+#ifdef UTIP_USING_LOCAL_SOCKET
+        utip_endpoint_.path(utip_address);
+#else
         parse_address(utip_address, utip_endpoint_, UTIP_PORT);
+#endif
     }
 
     // SUBNETLOCKDOWN

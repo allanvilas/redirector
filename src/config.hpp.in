@@ -3,6 +3,9 @@
 
 #cmakedefine HAVE_GETOPT_H
 
+#cmakedefine INTERFACE_USING_LOCAL_SOCKET
+#cmakedefine UTIP_USING_LOCAL_SOCKET
+
 #define DEFAULT_CONFIG_FILE "/var/etc/netfilter/redirector.conf"
 #define DEFAULT_RULES_FILE "/var/etc/netfilter/rules.conf"
 #define DEFAULT_GROUPS_FILE "/var/etc/netfilter/groups.conf"

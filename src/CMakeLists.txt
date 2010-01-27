@@ -30,6 +30,7 @@ include_directories(${Boost_INCLUDE_DIRS}
 link_directories(/usr/lib /usr/local/lib ${Boost_LIBRARY_DIRS})
 
 set(REDIRECTOR_VERSION_STRING "1.0.0 (nfe3)")
+option(INTERFACE_USING_LOCAL_SOCKET "Use a local (Unix) socket instead of a TCP socket for the interface connection" ON)
 
 configure_file(config.hpp.in ${PROJECT_BINARY_DIR}/src/config.hpp)
 
