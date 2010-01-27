@@ -53,7 +53,9 @@ bool interface_categories::intersects(const uint8_t *bitset, size_t bitset_len,
 {
     assert(NUM_CATEGORIES % 8 == 0);
 
+    qr.configure(query_result::ALLOWED_NO_MATCH);
     bool blocked = false;
+
     size_t list_idx = 0;
     for (size_t byte = 0; byte < NUM_CATEGORIES / 8 && byte < bitset_len; ++byte) {
         for (int bit = 0x01; bit != 0x100; bit <<= 1) {

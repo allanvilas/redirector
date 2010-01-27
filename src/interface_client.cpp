@@ -162,6 +162,9 @@ void interface_client::check(const std::string &url, const content_rule &rule, q
         uint8_t *cats_bitset = &m_buffer[2 + options_len + 2];
         will_block = bcats.intersects(cats_bitset, cats_len, qr);
     }
+    else {
+        qr.configure(query_result::ALLOWED_NO_MATCH);
+    }
 
     // Check for extension block
     if (!will_block && m_ext.load(url)) {
