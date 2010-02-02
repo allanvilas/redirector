@@ -27,7 +27,7 @@
 content_ruleset::content_ruleset()
 {
     if (g_config_manager.is_using_utip())
-        utip_.reset(new utip_client(g_config_manager.get_utip_endpoint()));
+        utip_.reset(new utip_client);
 }
 
 void content_ruleset::load(const std::string &filename)

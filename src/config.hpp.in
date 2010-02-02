@@ -4,7 +4,6 @@
 #cmakedefine HAVE_GETOPT_H
 
 #cmakedefine INTERFACE_USING_LOCAL_SOCKET
-#cmakedefine UTIP_USING_LOCAL_SOCKET
 
 #define DEFAULT_CONFIG_FILE "/var/etc/netfilter/redirector.conf"
 #define DEFAULT_RULES_FILE "/var/etc/netfilter/rules.conf"
@@ -29,7 +28,11 @@
 #define INTERFACE_MAX_CUSTOM_LISTS 256
 
 #define UTIP_PORT 8848
-#define UTIP_RECV_BUFFER_LEN 256
+#define UTIP_BUFFER_LEN 4096
 #define UTIP_TIMEOUT_SECS DEFAULT_TIMEOUT_SECS
+
+#define UTIP_PROTOCOL_VERSION 0x0000
+#define UTIP_REQUEST_MAGIC 0xa714
+#define UTIP_RESPONSE_MAGIC 0x093f
 
 #endif

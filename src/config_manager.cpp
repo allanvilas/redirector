@@ -34,11 +34,7 @@ void config_manager::load(const std::string &filename)
     }
     else {
         using_utip_ = true;
-#ifdef UTIP_USING_LOCAL_SOCKET
         utip_endpoint_.path(utip_address);
-#else
-        parse_address(utip_address, utip_endpoint_, UTIP_PORT);
-#endif
     }
 
     // SUBNETLOCKDOWN

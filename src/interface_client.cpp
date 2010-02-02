@@ -113,6 +113,11 @@ void interface_client::check(const std::string &url, const content_rule &rule, q
         disconnect();
         qr.configure(query_result::ERROR_COMMUNICATION);
     }
+    else if (payload_len > INTERFACE_BUFFER_LEN) {
+        LOG_WARN("Interface read error: Payload is too long");
+        disconnect();
+        qr.configure(query_result::ERROR_COMMUNICATION);
+    }
 
     // Read the payload
     read_all(payload_len, ec);

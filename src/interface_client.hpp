@@ -12,7 +12,7 @@
 #include "stream_client.hpp"
 
 class interface_client
-    : public stream_client<
+    : private stream_client<
 #ifdef INTERFACE_USING_LOCAL_SOCKET
           boost::asio::local::stream_protocol,
 #else

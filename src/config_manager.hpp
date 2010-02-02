@@ -16,12 +16,7 @@ class config_manager : private boost::noncopyable
 #else
         typedef boost::asio::ip::tcp interface_protocol_type;
 #endif
-
-#ifdef UTIP_USING_LOCAL_SOCKET
         typedef boost::asio::local::stream_protocol utip_protocol_type;
-#else
-        typedef boost::asio::ip::tcp utip_protocol_type;
-#endif
 
         void load(const std::string &filename);
 

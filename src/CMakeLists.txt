@@ -48,7 +48,6 @@ set(redirector_SOURCES
     main.cpp
     subnet.cpp
     subnet_lockdown_manager.cpp
-    tcp_client.cpp
     utip_client.cpp)
 
 set(redirector_HEADERS
@@ -67,7 +66,6 @@ set(redirector_HEADERS
     processed_access.hpp
     subnet.hpp
     subnet_lockdown_manager.hpp
-    tcp_client.hpp
     tokenizer.hpp
     utip_client.hpp
     rules/default_content_rule.hpp
