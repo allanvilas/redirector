@@ -84,9 +84,9 @@ void content_rule::parse_time_specs(const std::string &val)
         if (!std::getline(oss2, s_end, '-'))
             throw std::runtime_error("Invalid time rule");
 
-        unsigned int day = boost::lexical_cast<int>(s_day);
-        unsigned int start = boost::lexical_cast<int>(s_start);
-        unsigned int end = boost::lexical_cast<int>(s_end);
+        unsigned int day = boost::lexical_cast<unsigned int>(s_day);
+        unsigned int start = boost::lexical_cast<unsigned int>(s_start);
+        unsigned int end = boost::lexical_cast<unsigned int>(s_end);
 
         start = (start / 100) * 60 + start % 100;
         end = (end / 100) * 60 + end % 100;
