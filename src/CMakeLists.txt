@@ -29,8 +29,21 @@ include_directories(${Boost_INCLUDE_DIRS}
 
 link_directories(/usr/lib /usr/local/lib ${Boost_LIBRARY_DIRS})
 
-set(REDIRECTOR_VERSION_STRING "1.0.0 (nfe3)")
+set(CPACK_PACKAGE_VERSION_MAJOR "1")
+set(CPACK_PACKAGE_VERSION_MINOR "0")
+set(CPACK_PACKAGE_VERSION_PATCH "0")
+set(CPACK_SOURCE_GENERATOR "TGZ")
+set(CPACK_SOURCE_PACKAGE_FILE_NAME "${PROJECT_NAME}-${CPACK_PACKAGE_VERSION_MAJOR}.${CPACK_PACKAGE_VERSION_MINOR}.${CPACK_PACKAGE_VERSION_PATCH}")
+include(CPack)
+
+set(REDIRECTOR_VERSION_STRING "${CPACK_PACKAGE_VERSION_MAJOR}.${CPACK_PACKAGE_VERSION_MINOR}.${CPACK_PACKAGE_VERSION_PATCH}")
 option(INTERFACE_USING_LOCAL_SOCKET "Use a local (Unix) socket instead of a TCP socket for the interface connection" ON)
+
+if(${CMAKE_INSTALL_PREFIX} STREQUAL "/usr" OR ${CMAKE_INSTALL_PREFIX} STREQUAL "/usr/local")
+    set(LOCALSTATEDIR "/var" CACHE PATH "Volatile system information directory")
+endif(${CMAKE_INSTALL_PREFIX} STREQUAL "/usr" OR ${CMAKE_INSTALL_PREFIX} STREQUAL "/usr/local")
+set(LOCALSTATEDIR "${CMAKE_INSTALL_PREFIX}/var" CACHE PATH "Volatile system information directory")
+mark_as_advanced(LOCALSTATEDIR)
 
 configure_file(config.hpp.in ${PROJECT_BINARY_DIR}/src/config.hpp)
 
@@ -75,5 +88,6 @@ set(redirector_HEADERS
     rules/user_content_rule.hpp)
 
 add_executable(redirector ${redirector_SOURCES} ${redirector_HEADERS})
-
 target_link_libraries(redirector ${Boost_LIBRARIES} ${ADDITIONAL_LIBRARIES})
+
+install(TARGETS redirector DESTINATION bin)
