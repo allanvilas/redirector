@@ -42,8 +42,15 @@ option(INTERFACE_USING_LOCAL_SOCKET "Use a local (Unix) socket instead of a TCP 
 if(${CMAKE_INSTALL_PREFIX} STREQUAL "/usr" OR ${CMAKE_INSTALL_PREFIX} STREQUAL "/usr/local")
     set(LOCALSTATEDIR "/var" CACHE PATH "Volatile system information directory")
 endif(${CMAKE_INSTALL_PREFIX} STREQUAL "/usr" OR ${CMAKE_INSTALL_PREFIX} STREQUAL "/usr/local")
+
+if(${CMAKE_INSTALL_PREFIX} STREQUAL "/usr")
+    set(SYSCONFDIR "/etc" CACHE PATH "System configuration directory")
+endif(${CMAKE_INSTALL_PREFIX} STREQUAL "/usr")
+
 set(LOCALSTATEDIR "${CMAKE_INSTALL_PREFIX}/var" CACHE PATH "Volatile system information directory")
-mark_as_advanced(LOCALSTATEDIR)
+set(SYSCONFDIR "${CMAKE_INSTALL_PREFIX}/etc" CACHE PATH "System configuration directory")
+
+mark_as_advanced(LOCALSTATEDIR SYSCONFDIR)
 
 configure_file(config.hpp.in ${PROJECT_BINARY_DIR}/src/config.hpp)
 

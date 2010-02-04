@@ -6,12 +6,13 @@
 #cmakedefine INTERFACE_USING_LOCAL_SOCKET
 
 #define LOCALSTATEDIR "@LOCALSTATEDIR@"
+#define SYSCONFDIR "@SYSCONFDIR@"
 
-#define DEFAULT_CONFIG_FILE LOCALSTATEDIR "/etc/netfilter/redirector.conf"
-#define DEFAULT_RULES_FILE LOCALSTATEDIR "/etc/netfilter/rules.conf"
-#define DEFAULT_GROUPS_FILE LOCALSTATEDIR "/etc/netfilter/groups.conf"
-#define DEFAULT_SUBNET_LOCKDOWN_FILE LOCALSTATEDIR "/etc/netfilter/subnet_lockdown.conf"
-#define DEFAULT_CUSTOM_BLOCK_PAGES_FILE LOCALSTATEDIR "/etc/netfilter/block_pages.conf"
+#define DEFAULT_CONFIG_FILE SYSCONFDIR "/netfilter/redirector.conf"
+#define DEFAULT_RULES_FILE SYSCONFDIR "/netfilter/rules.conf"
+#define DEFAULT_GROUPS_FILE SYSCONFDIR "/netfilter/groups.conf"
+#define DEFAULT_SUBNET_LOCKDOWN_FILE SYSCONFDIR "/netfilter/subnet_lockdown.conf"
+#define DEFAULT_CUSTOM_BLOCK_PAGES_FILE SYSCONFDIR "/netfilter/block_pages.conf"
 #define DEFAULT_LOG_FILE LOCALSTATEDIR "/log/netfilter.log"
 
 #define DEFAULT_TIMEOUT_SECS 10
