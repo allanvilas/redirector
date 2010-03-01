@@ -5,8 +5,11 @@
 #include "interface_categories.hpp"
 #include "query_result.hpp"
 
-#define CATS_BYTE(idx) idx / 8
-#define CATS_BIT(idx) idx % 8
+#define CATS_BYTE(idx) (idx / 8)
+#define CATS_BIT(idx) (idx % 8)
+
+#define HAS_CAT(idx) (cats_[CATS_BYTE(idx)] & (1 << CATS_BIT(idx)))
+#define ERASE_CAT(idx) (cats_[CATS_BYTE(idx)] &= ~(1 << CATS_BIT(idx)))
 
 void interface_categories::load(const std::string &str)
 {
@@ -21,13 +24,8 @@ void interface_categories::load(const std::string &str)
         }
     }
 
-#define HAS_CAT(idx) (cats_[CATS_BYTE(idx)] & CATS_BIT(idx))
-#define ERASE_CAT(idx) (cats_[CATS_BYTE(idx)] &= ~(1 << CATS_BIT(idx)))
-
     whitelist_selected_ = HAS_CAT(CATEGORY_WHITELIST);
     blacklist_selected_ = HAS_CAT(CATEGORY_BLACKLIST);
-    ERASE_CAT(CATEGORY_WHITELIST);
-    ERASE_CAT(CATEGORY_BLACKLIST);
 
     all_allowed_ = HAS_CAT(CATEGORY_ALL_ALLOWED);
     all_blocked_ = HAS_CAT(CATEGORY_ALL_BLOCKED);
@@ -52,6 +50,11 @@ bool interface_categories::intersects(const uint8_t *bitset, size_t bitset_len,
                                              query_result &qr) const
 {
     assert(NUM_CATEGORIES % 8 == 0);
+
+    // We only erase the local lists bits here because we want the bits to be
+    // present by the time we compose the send buffer
+    ERASE_CAT(CATEGORY_WHITELIST);
+    ERASE_CAT(CATEGORY_BLACKLIST);
 
     qr.configure(query_result::ALLOWED_NO_MATCH);
     bool blocked = false;

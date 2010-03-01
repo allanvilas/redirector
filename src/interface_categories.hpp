@@ -39,7 +39,7 @@ class interface_categories
         static const int CATEGORY_AUDIO_EXT = 66;
         static const int CATEGORY_VIDEO_EXT = 67;
 
-        cat_array_t cats_;
+        mutable cat_array_t cats_;
         bool all_allowed_, all_blocked_;
         bool binary_blocked_, audio_blocked_, video_blocked_;
         bool whitelist_selected_, blacklist_selected_;
@@ -79,7 +79,7 @@ inline const interface_categories::cat_array_t
 inline bool interface_categories::is_whitelist_set(const uint8_t *bitset, size_t bitset_len) const
 {
     if (whitelist_selected_ && bitset_len >= CATEGORY_WHITELIST / 8)
-        return bitset[CATEGORY_WHITELIST / 8] & bitset[CATEGORY_WHITELIST % 8];
+        return bitset[CATEGORY_WHITELIST / 8] & (1 << (CATEGORY_WHITELIST % 8));
     else
         return false;
 }
@@ -87,7 +87,7 @@ inline bool interface_categories::is_whitelist_set(const uint8_t *bitset, size_t
 inline bool interface_categories::is_blacklist_set(const uint8_t *bitset, size_t bitset_len) const
 {
     if (blacklist_selected_ && bitset_len >= CATEGORY_BLACKLIST / 8)
-        return bitset[CATEGORY_BLACKLIST / 8] & bitset[CATEGORY_BLACKLIST % 8];
+        return bitset[CATEGORY_BLACKLIST / 8] & (1 << (CATEGORY_BLACKLIST % 8));
     else
         return false;
 }
