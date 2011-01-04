@@ -2,6 +2,7 @@
 #define INTERFACE_CATEGORIES_HPP
 
 #include <boost/array.hpp>
+#include <stdint.h>
 #include <string>
 
 #include "query_result.hpp"

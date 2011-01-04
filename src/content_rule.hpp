@@ -3,6 +3,7 @@
 
 #include <boost/array.hpp>
 #include <list>
+#include <stdint.h>
 #include <string>
 
 #include "config.hpp"
