@@ -130,6 +130,9 @@ void content_rule::configure(cfg_t *rule)
 
 bool content_rule::matches(processed_access &pa) const
 {
+    if (conditions_.empty())
+        return true;
+
     boost::ptr_list<boost::ptr_list<content_rule_condition> >::const_iterator it;
     for (it = conditions_.begin(); it != conditions_.end(); ++it) {
         bool does_match = true;
