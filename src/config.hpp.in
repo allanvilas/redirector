@@ -13,6 +13,7 @@
 #define DEFAULT_GROUPS_FILE SYSCONFDIR "/netfilter/groups.conf"
 #define DEFAULT_SUBNET_LOCKDOWN_FILE SYSCONFDIR "/netfilter/subnet_lockdown.conf"
 #define DEFAULT_CUSTOM_BLOCK_PAGES_FILE SYSCONFDIR "/netfilter/block_pages.conf"
+#define DEFAULT_TRAFFIC_QUOTA_DATABASE_FILE LOCALSTATEDIR "/db/netfilter/traffic_quota.db"
 #define DEFAULT_LOG_FILE LOCALSTATEDIR "/log/netfilter.log"
 
 #define DEFAULT_TIMEOUT_SECS 10

@@ -50,6 +50,7 @@ void content_ruleset::load(const std::string &filename)
         CPP_CFG_INT_LIST("blocked_custom", "{}", CFGF_NONE),
         CPP_CFG_BOOL("apply_whitelist", cfg_true, CFGF_NONE),
         CPP_CFG_BOOL("apply_blacklist", cfg_true, CFGF_NONE),
+        CPP_CFG_STR("traffic_quota", 0, CFGF_NODEFAULT),
         CFG_END()
     };
 
@@ -179,6 +180,17 @@ void content_ruleset::evaluate(processed_access &pa)
         g_access_logger.log(pa, query_result(query_result::ALLOWED_NO_RULE));
         send_allowed();
         return;
+    }
+
+    // Check the traffic quotas
+    if (g_config_manager.is_using_traffic_quotas()) {
+        boost::optional<uint64_t> quota(rule->get_traffic_quota());
+        if (quota && traffic_quota_.is_over_quota(pa, *quota)) {
+            query_result qr(query_result::BLOCKED_TRAFFIC_QUOTA);
+            g_access_logger.log(pa, qr);
+            send_block_page(pa, qr);
+            return;
+        }
     }
 
     // Get the interface response

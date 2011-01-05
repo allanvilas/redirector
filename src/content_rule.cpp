@@ -1,7 +1,6 @@
 #include <boost/lexical_cast.hpp>
 #include <ctime>
 #include <cstring>
-#include <iostream>
 #include <list>
 #include <sstream>
 #include <stdexcept>
@@ -125,6 +124,26 @@ void content_rule::configure(cfg_t *rule)
     parse_time_specs(rule);
     parse_custom_specs(rule);
     base_cats_.configure(rule);
+
+    if (cfg_size(rule, "traffic_quota")) {
+        std::string quota_str(cfg_getstr(rule, "traffic_quota"));
+        if (quota_str.empty() == 0)
+            throw std::runtime_error("Invalid traffic quota specification");
+        uint64_t multiplier = 1;
+        char unit = quota_str[quota_str.size() - 1];
+        if (unit == 'K')
+            multiplier = 1024LL;
+        else if (unit == 'M')
+            multiplier = 1024LL * 1024LL;
+        else if (unit == 'G')
+            multiplier = 1024LL * 1024LL * 1024LL;
+        if (multiplier != 1LL) {
+            quota_str = quota_str.substr(0, quota_str.size() - 1);
+            if (quota_str.empty() == 0)
+                throw std::runtime_error("Invalid traffic quota specification");
+        }
+        traffic_quota_ = boost::lexical_cast<uint64_t>(quota_str) * multiplier;
+    }
 }
 
 bool content_rule::matches(processed_access &pa) const

@@ -38,7 +38,9 @@ Arguments:\n\
   -k          Only parse the rules file and exit\n\
   -l <file>   Use <file> as the log file\n\
   -r <file>   Use <file> as the rules file\n\
-  -s <file>   Use <file> as the subnet lockdown file\n" << std::endl;
+  -s <file>   Use <file> as the subnet lockdown file\n\
+  -t <file>   Use <file> as the traffic quota database\n\
+" << std::endl;
 }
 
 int main(int argc, char **argv)
@@ -48,12 +50,13 @@ int main(int argc, char **argv)
     std::string groups_file = DEFAULT_GROUPS_FILE;
     std::string subnet_lockdown_file = DEFAULT_SUBNET_LOCKDOWN_FILE;
     std::string custom_block_pages_file = DEFAULT_CUSTOM_BLOCK_PAGES_FILE;
+    std::string traffic_quota_db_file = DEFAULT_TRAFFIC_QUOTA_DATABASE_FILE;
     std::string log_file = DEFAULT_LOG_FILE;
     bool parse_only = false;
 
     // Parse the command line arguments
     int c;
-    while ((c = getopt(argc, argv, "Vb:c:g:hkl:r:s:")) != -1) {
+    while ((c = getopt(argc, argv, "Vb:c:g:hkl:r:s:t:")) != -1) {
         switch (c)
         {
             case 'V':
@@ -90,6 +93,10 @@ int main(int argc, char **argv)
 
             case 's':
                 subnet_lockdown_file = optarg;
+                break;
+
+            case 't':
+                traffic_quota_db_file = optarg;
                 break;
 
             default:
@@ -153,6 +160,17 @@ int main(int argc, char **argv)
             }
             catch (std::exception &e) {
                 LOG_ERR("FATAL: Error loading %s: %s", subnet_lockdown_file.c_str(), e.what());
+                return EXIT_FAILURE;
+            }
+        }
+
+        // Load the traffic quota database
+        if (g_config_manager.is_using_traffic_quotas()) {
+            try {
+                ruleset.load_traffic_quotas(traffic_quota_db_file);
+            }
+            catch (std::exception &e) {
+                LOG_ERR("FATAL: Error loading %s: %s", traffic_quota_db_file.c_str(), e.what());
                 return EXIT_FAILURE;
             }
         }

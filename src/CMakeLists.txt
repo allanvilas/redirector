@@ -74,6 +74,7 @@ set(redirector_SOURCES
     main.cpp
     subnet.cpp
     subnet_lockdown_manager.cpp
+    traffic_quota_manager.cpp
     utip_client.cpp)
 
 set(redirector_HEADERS
@@ -98,6 +99,7 @@ set(redirector_HEADERS
     subnet.hpp
     subnet_lockdown_manager.hpp
     tokenizer.hpp
+    traffic_quota_manager.hpp
     utip_client.hpp)
 
 add_executable(redirector ${redirector_SOURCES} ${redirector_HEADERS})

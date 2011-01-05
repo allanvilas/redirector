@@ -20,6 +20,9 @@
 # Note that dates don't wrap, so "1-2330-0030" is wrong. Instead, use something
 # like "1-2230-2359, 2-0000-0030".
 #
+# Traffic quota values are indicated in bytes, but you can use the "K", "M" and
+# "G" suffixes to indicate kibibytes, mebibytes and gibibytes, respectively.
+#
 
 #
 # A simple rule that matches user foo and specifies all possible rule options
@@ -45,6 +48,9 @@ rule {
     # Whether the whitelist and blacklist should be used
     apply_whitelist = true
     apply_blacklist = true
+
+    # Traffic quota for this rule (per user or IP)
+    traffic_quota = "20M"
 }
 
 #
@@ -71,4 +77,5 @@ rule {
 #
 rule {
     all_blocked = true
+    traffic_quota = "5M"
 }

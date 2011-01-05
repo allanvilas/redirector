@@ -41,6 +41,10 @@ void config_manager::load(const std::string &filename)
     if (!cr.get<bool>(using_subnet_lockdown_, "subnetlockdown"))
         using_subnet_lockdown_ = false;
 
+    // TRAFFICQUOTAS
+    if (!cr.get<bool>(using_traffic_quotas_, "trafficquotas"))
+        using_traffic_quotas_ = false;
+
     // BLOCKPAGE
     cr.get<std::string>(block_page_, "blockpage");
     if (block_page_.empty())

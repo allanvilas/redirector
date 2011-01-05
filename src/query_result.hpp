@@ -17,8 +17,9 @@ class query_result
             BLOCKED_MATCH = 1000,
             BLOCKED_BLACKLIST,
             BLOCKED_CUSTOM_LIST,
-            BLOCKED_SUBNET_LOCKDOWN,
             BLOCKED_ALL_BLOCKED,
+            BLOCKED_SUBNET_LOCKDOWN,
+            BLOCKED_TRAFFIC_QUOTA,
 
             ERROR_LICENSE = 2000,
             ERROR_COMMUNICATION,

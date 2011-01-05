@@ -4,6 +4,7 @@
 #include <boost/ptr_container/ptr_list.hpp>
 #include <boost/array.hpp>
 #include <boost/noncopyable.hpp>
+#include <boost/optional.hpp>
 #include <confuse.h>
 #include <stdint.h>
 #include <string>
@@ -30,6 +31,7 @@ class content_rule : private boost::noncopyable
         const custom_bitset_t &get_allowed_custom() const { return allowed_custom_; }
         const custom_bitset_t &get_blocked_custom() const { return blocked_custom_; }
         const custom_bitset_t &get_mixed_custom() const { return mixed_custom_; }
+        boost::optional<uint64_t> get_traffic_quota() const { return traffic_quota_; }
 
         void configure(cfg_t *rule);
         bool matches(processed_access &pa) const;
@@ -44,6 +46,8 @@ class content_rule : private boost::noncopyable
 
         bool time_spec_enabled_;
         uint8_t time_table_[7][180];
+
+        boost::optional<uint64_t> traffic_quota_;
 
         void parse_conditions(cfg_t *rule);
         void parse_time_specs(cfg_t *rule);
