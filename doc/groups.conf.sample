@@ -7,6 +7,8 @@
 ; names that are members of this group separated by spaces. Empty groups are
 ; not allowed.
 ;
+; Note that group names and user names are not case-sensitive.
+;
 
 group01 member01 member02 member03
 administrative admin01 admin02
