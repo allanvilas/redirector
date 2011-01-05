@@ -28,22 +28,24 @@ void content_rule::fetch_reference_time()
 
 void content_rule::parse_conditions(cfg_t *rule)
 {
-#define IF_CREATE_CONDITION(key, cls) \
-    if (cfg_size(match, key)) { \
-        cls *cond = new cls; \
-        cond_list->push_back(cond); \
-        cond->configure(cfg_getstr(match, key)); \
-    }
+#define CREATE_CONDITION(key, cls) \
+    do { \
+        if (cfg_size(match, key)) { \
+            cls *cond = new cls; \
+            cond_list->push_back(cond); \
+            cond->configure(cfg_getstr(match, key)); \
+        } \
+    } while(false);
 
     for (size_t i = 0; i < cfg_size(rule, "match"); ++i) {
         boost::ptr_list<content_rule_condition> *cond_list = new boost::ptr_list<content_rule_condition>;
         conditions_.push_back(cond_list);
         cfg_t *match = cfg_getnsec(rule, "match", i);
-        IF_CREATE_CONDITION("ip", ip_content_rule_condition)
-        else IF_CREATE_CONDITION("subnet", subnet_content_rule_condition)
-        else IF_CREATE_CONDITION("range", range_content_rule_condition)
-        else IF_CREATE_CONDITION("user", user_content_rule_condition)
-        else IF_CREATE_CONDITION("group", group_content_rule_condition)
+        CREATE_CONDITION("ip", ip_content_rule_condition);
+        CREATE_CONDITION("subnet", subnet_content_rule_condition);
+        CREATE_CONDITION("range", range_content_rule_condition);
+        CREATE_CONDITION("user", user_content_rule_condition);
+        CREATE_CONDITION("group", group_content_rule_condition);
     }
 
 #undef IF_CREATE_CONDITION
@@ -128,10 +130,10 @@ void content_rule::configure(cfg_t *rule)
 
 bool content_rule::matches(processed_access &pa) const
 {
-    boost::ptr_list<boost::ptr_list<content_rule> >::const_iterator it;
+    boost::ptr_list<boost::ptr_list<content_rule_condition> >::const_iterator it;
     for (it = conditions_.begin(); it != conditions_.end(); ++it) {
         bool does_match = true;
-        boost::ptr_list<content_rule>::const_iterator it2;
+        boost::ptr_list<content_rule_condition>::const_iterator it2;
         for (it2 = it->begin(); it2 != it->end(); ++it2) {
             if (!it2->matches(pa)) {
                 does_match = false;
