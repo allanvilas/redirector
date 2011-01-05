@@ -6,6 +6,7 @@
 class content_rule_condition
 {
     public:
+        virtual ~content_rule_condition() {};
         virtual bool matches(processed_access &pa) const = 0;
 };
 
