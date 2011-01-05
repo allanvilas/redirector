@@ -1,0 +1,21 @@
+;
+; Sample NetFilter Redirector block pages configuration.
+;
+; This file has a more strict syntax for legacy reasons. Comments are only
+; allowed at the beginning of each line and everything is case-sensitive.
+;
+; Note that users and groups that don't fall into any of those specifications
+; will be redirected by the default block page specified in the redirector
+; configuration.
+;
+
+;
+; Custom block pages for users foo and bar
+;
+USER foo http://192.168.0.1/some_block_page.php
+USER bar http://192.168.0.1/some_block_page.php
+
+;
+; A custom block page for group baz
+;
+GROUP baz http://192.168.0.1/another_block_page.php

@@ -1,0 +1,12 @@
+;
+; Sample NetFilter Redirector groups configuration.
+;
+; This file has a more strict syntax for legacy reasons. Comments are only
+; allowed at the beginning of each line. In each line that is not commented up
+; and not blank you should specify a group name, followed by a number of user
+; names that are members of this group separated by spaces. Empty groups are
+; not allowed.
+;
+
+group01 member01 member02 member03
+administrative admin01 admin02

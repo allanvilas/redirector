@@ -2,7 +2,7 @@
 # Sample NetFilter Redirector rules configuration.
 #
 # The rules are evaluated in the order they appear in the configuration file.
-
+#
 # Supported conditions for the match sections are:
 #  * IPv4 (ip = "1.2.3.4")
 #  * IPv4 subnet (subnet = "1.2.3.0/24")

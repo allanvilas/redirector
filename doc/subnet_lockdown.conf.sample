@@ -1,0 +1,23 @@
+;
+; Sample NetFilter Redirector subnet lockdown configuration.
+;
+; This file has a more strict syntax for legacy reasons. Comments are only
+; allowed at the beginning of each line and everything is case-sensitive.
+;
+
+;
+; User foo can only log in from 192.168.5.6 or 192.168.4.0/24
+;
+USER foo 192.168.5.6/32 192.168.4.0/24
+
+;
+; Group bar can only log in from 192.168.2.0/24
+;
+GROUP bar 192.168.2.0/24
+
+;
+; Those IP addresses aren't affected by the subnet lockdown (useful for
+; testing the rules from anywhere)
+;
+SKIPPED 127.0.0.0/8
+SKIPPED 192.168.0.1/32 192.168.0.7/32

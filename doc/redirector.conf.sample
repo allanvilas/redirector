@@ -1,0 +1,67 @@
+;
+; Sample NetFilter Redirector configuration.
+;
+; This file has a more strict syntax for legacy reasons. Comments are only
+; allowed at the beginning of each line and the keys and values are separated
+; by any number of spaces. Keys are case-insensitive.
+;
+
+;
+; ServerName: IP address and optionally port of the interface server, in case
+; we are using a TCP connection, or path to the interface server socket
+; otherwise. Defaults to 127.0.0.1:43986 if not specified.
+;
+ServerName /path/to/interface.socket
+
+;
+; DCAgent: IP address and optionally port of the UTIP server. Can also be set
+; to "none" to disable UTIP integration. Defaults to "none". If a port isn't
+; specified, the default UTIP query port is used (8848).
+;
+DCAgent 10.0.0.4:8848
+
+;
+; SubnetLockdown: If set to true, you must specify a subnet lockdown file that
+; will be used to lock down certain users and groups to certain IPs. Defaults
+; to false.
+;
+SubnetLockdown true
+
+;
+; BlockPage: URL of the block page. This URL will be redirected to the users
+; that access blocked content. Some GET parameters will be appended to this
+; URL, informing the blocked URL, the categories that matched and the reason
+; why the page was blocked.
+;
+BlockPage http://192.168.0.1/blocked.php
+
+;
+; CustomBlockPages: If set to true, the file containing custom block pages per
+; user or group will be taken into account and the custom block pages file must
+; be supplied. Defaults to false.
+;
+CustomBlockPages true
+
+;
+; LicensePage: URL of the license page. This URL will be redirected to the
+; users when they try to access content and the NetFilter license is expired.
+; If not specified, the block page will be used instead.
+;
+LicensePage http://192.168.0.1/license.php
+
+;
+; ErrorPage: URL of the erro page. This URL will be redirected to the users
+; when they try to access content and the redirector is in an error state (when
+; there's no interface server connectivity, for example. If not specified, the
+; block page will be used instead.
+;
+ErrorPage http://192.168.0.1/error.php
+
+;
+; SkippedPrefixes: URL prefixes that won't be filtered at all, even when
+; NetFilter is in an error state or has license issues. This is meant to be
+; used only to prevent the block, license or error pages from being blocked by
+; the content rules or any other internal problem. Separate the prefixes with
+; a space.
+;
+SkippedPrefixes http://192.168.0.1/ http://10.0.0.
