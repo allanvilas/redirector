@@ -14,7 +14,7 @@ void groups_manager::load(const std::string &filename)
     f.exceptions(std::ifstream::badbit);
     std::string line;
     while (std::getline(f, line)) {
-        if (line.empty())
+        if (line.empty() || line[0] == ';')
             continue;
 
         std::istringstream iss(line);
