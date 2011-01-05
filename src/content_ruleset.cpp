@@ -3,25 +3,18 @@
 #include <boost/lexical_cast.hpp>
 #include <boost/optional.hpp>
 #include <cstdio>
-#include <fstream>
 #include <iostream>
 #include <list>
 #include <string>
 #include <stdexcept>
 
-#include "rules/default_content_rule.hpp"
-#include "rules/group_content_rule.hpp"
-#include "rules/ip_content_rule.hpp"
-#include "rules/range_content_rule.hpp"
-#include "rules/subnet_content_rule.hpp"
-#include "rules/user_content_rule.hpp"
 #include "access_logger.hpp"
 #include "config_manager.hpp"
+#include "confuse_wrappers.hpp"
 #include "content_rule.hpp"
 #include "content_ruleset.hpp"
 #include "interface_client.hpp"
 #include "query_result.hpp"
-#include "tokenizer.hpp"
 #include "utip_client.hpp"
 
 content_ruleset::content_ruleset()
@@ -30,57 +23,68 @@ content_ruleset::content_ruleset()
         utip_.reset(new utip_client);
 }
 
-void content_ruleset::load(const std::string &filename)
+content_ruleset::~content_ruleset()
 {
-    // Open the rules file
-    std::ifstream f(filename.c_str());
-    if (!f.is_open())
-        throw std::runtime_error("Failed to open for reading \
-(make sure it's accessible)");
-
-    // Parse the rules file and create the appropriate rule objects
-    int line_number = 0;
-    std::string line;
-    while (std::getline(f, line)) {
-        ++line_number;
-
-        std::list<std::string> args;
-        tokenizer::tokenize(line, args);
-        if (args.empty() || args.front()[0] == '#')
-            continue;
-
-        std::string type(args.front());
-        args.pop_front();
-
-        try {
-            create_rule(type, args);
-        }
-        catch (std::exception &e) {
-            std::string err("Error parsing rules file at line ");
-            err += boost::lexical_cast<std::string>(line_number) + ": ";
-            err += e.what();
-            throw std::runtime_error(err);
-        }
-    }
+    BOOST_FOREACH(content_rule *rule, rules_)
+        delete rule;
 }
 
-void content_ruleset::create_rule(const std::string &type,
-        std::list<std::string> &args)
+void content_ruleset::load(const std::string &filename)
 {
-    if (type == "DEFAULT")
-        default_list_.push_back(default_content_rule(args));
-    else if (type == "IP")
-        ip_list_.push_back(ip_content_rule(args));
-    else if (type == "NET")
-        subnet_list_.push_back(subnet_content_rule(args));
-    else if (type == "RANGE")
-        range_list_.push_back(range_content_rule(args));
-    else if (type == "USER")
-        user_list_.push_back(user_content_rule(args));
-    else if (type == "GROUP")
-        group_list_.push_back(group_content_rule(args));
-    else
-        throw std::runtime_error("Unknown content rule type");
+    static cfg_opt_t condition_opts[] = {
+        CPP_CFG_STR("ip", NULL, CFGF_NONE),
+        CPP_CFG_STR("subnet", NULL, CFGF_NONE),
+        CPP_CFG_STR("range", NULL, CFGF_NONE),
+        CPP_CFG_STR("user", NULL, CFGF_NONE),
+        CPP_CFG_STR("group", NULL, CFGF_NONE),
+        CFG_END()
+    };
+
+    cfg_opt_t rule_opts[] = {
+        CPP_CFG_SEC("conditions", condition_opts, CFGF_NONE),
+        CPP_CFG_STR_LIST("activation_periods", "{}", CFGF_NONE),
+        CPP_CFG_BOOL("all_allowed", cfg_false, CFGF_NONE),
+        CPP_CFG_BOOL("all_blocked", cfg_false, CFGF_NONE),
+        CPP_CFG_INT_LIST("blocked_categories", "{}", CFGF_NONE),
+        CPP_CFG_INT_LIST("allowed_custom", "{}", CFGF_NONE),
+        CPP_CFG_INT_LIST("blocked_custom", "{}", CFGF_NONE),
+        CPP_CFG_BOOL("apply_whitelist", cfg_true, CFGF_NONE),
+        CPP_CFG_BOOL("apply_blacklist", cfg_true, CFGF_NONE),
+        CFG_END()
+    };
+
+    cfg_opt_t opts[] = {
+        CPP_CFG_SEC("rule", rule_opts, CFGF_MULTI),
+        CFG_END()
+    };
+
+    cfg_t *cfg = cfg_init(opts, CFGF_NONE);
+    switch (cfg_parse(cfg, filename.c_str())) {
+        case CFG_FILE_ERROR:
+            cfg_free(cfg);
+            throw std::runtime_error("Failed to open rules file for reading (make sure it's accessible)");
+        case CFG_SUCCESS:
+            break;
+        case CFG_PARSE_ERROR:
+        default:
+            cfg_free(cfg);
+            throw std::runtime_error("Error parsing the configuration file");
+            break;
+    }
+
+    try {
+        for (size_t i = 0; i < cfg_size(cfg, "rule"); ++i) {
+            content_rule *rule = new content_rule;
+            rules_.push_back(rule);
+            rule->configure(cfg_getnsec(cfg, "rule", i));
+        }
+    }
+    catch (...) {
+        cfg_free(cfg);
+        throw;
+    }
+
+    cfg_free(cfg);
 }
 
 inline void content_ruleset::send_allowed()
@@ -89,8 +93,7 @@ inline void content_ruleset::send_allowed()
     fflush(stdout);
 }
 
-void content_ruleset::send_page(const processed_access &pa,
-        const std::string &page)
+void content_ruleset::send_page(const processed_access &pa, const std::string &page)
 {
     BOOST_FOREACH(const std::string &prefix, g_config_manager.get_skipped_prefixes()) {
         if (boost::algorithm::starts_with(pa.get_url(), prefix)) {
@@ -98,7 +101,6 @@ void content_ruleset::send_page(const processed_access &pa,
             return;
         }
     }
-
     std::cout << "302:" << page << std::endl;
 }
 
@@ -146,21 +148,10 @@ inline void content_ruleset::send_error_page(const processed_access &pa)
 
 const content_rule *content_ruleset::find_rule(processed_access &pa)
 {
-#define CHECK_RULES(type) \
-    do { \
-        BOOST_FOREACH(const type##_content_rule &rule, type##_list_) { \
-            if (rule.is_active() && rule.matches(pa)) \
-                return &rule; \
-        } \
-    } while (false)
-
-    CHECK_RULES(user);
-    CHECK_RULES(group);
-    CHECK_RULES(ip);
-    CHECK_RULES(range);
-    CHECK_RULES(subnet);
-    CHECK_RULES(default);
-
+    BOOST_FOREACH(const content_rule *rule, rules_) {
+        if (rule->is_active() && rule->matches(pa))
+            return rule;
+    }
     return NULL;
 }
 
@@ -208,7 +199,6 @@ void content_ruleset::evaluate(processed_access &pa)
         case query_result::BLOCKED_BLACKLIST:
         case query_result::BLOCKED_CUSTOM_LIST:
         case query_result::BLOCKED_ALL_BLOCKED:
-        case query_result::BLOCKED_EXTENSION:
             g_access_logger.log(pa, qr);
             send_block_page(pa, qr);
             break;

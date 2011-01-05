@@ -13,7 +13,7 @@ void subnet_lockdown_manager::load(const std::string &filename)
 
     std::ifstream f(filename.c_str());
     if (f.fail())
-        throw std::runtime_error("Failed to open for reading (make sure it's accessible)");
+        throw std::runtime_error("Failed to open subnet lockdown configuration file for reading (make sure it's accessible)");
 
     f.exceptions(std::ifstream::badbit);
     std::string line;

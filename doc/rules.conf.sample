@@ -1,0 +1,63 @@
+#
+# Sample NetFilter Redirector rules configuration.
+#
+# The rules are evaluated in the order they appear in the configuration file.
+
+# Supported conditions are:
+#  * IPv4 (ip = "1.2.3.4")
+#  * IPv4 subnet (subnet = "1.2.3.0/24")
+#  * IPv4 range (range = "1.2.3.4-1.2.3.6")
+#  * User name (user = "foo")
+#  * Group name (group = "bar")
+#
+# For the activation periods, the first number is the day of the week (sunday
+# is 0). The two other numbers are the start time and the end time in hhmm
+# format.
+#
+# Note that dates don't wrap, so "1-2330-0030" is wrong. Instead, use something
+# like "1-2230-2359, 2-0000-0030".
+#
+
+#
+# A simple rule that matches user foo and specifies all possible rule options
+#
+rule {
+    # The conditions to match this rule
+    conditions { user = "foo" }
+
+    # Time periods during which this rule is active
+    activation_periods = { "1-1430-1500", "5-1730-2145" }
+
+    # Whether all content is allowed or blocked
+    all_allowed = false
+    all_blocked = false
+
+    # Blocked content categories
+    blocked_categories = { 1, 5, 7 }
+
+    # Allowed and blocked custom lists
+    allowed_custom = { 1, 4, 6 }
+    blocked_custom = { 5, 2, 7 }
+
+    # Whether the whitelist and blacklist should be used
+    apply_whitelist = true
+    apply_blacklist = true
+}
+
+#
+# A more elaborated rule that matches user bar from IP 1.2.3.4
+#
+rule {
+    conditions {
+        user = "bar"
+        ip = "1.2.3.4"
+    }
+    all_allowed = true
+}
+
+#
+# A rule without conditions that will always match
+#
+rule {
+    all_blocked = true
+}

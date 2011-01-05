@@ -3,14 +3,12 @@ include(CheckIncludeFile)
 include(CheckLibraryExists)
 
 if(CMAKE_COMPILER_IS_GNUCXX)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Werror -pipe")
-    set(CMAKE_CXX_FLAGS_RELEASE
-        "${CMAKE_CXX_FLAGS_RELEASE} -fomit-frame-pointer -O3")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Werror")
     set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -ggdb")
 endif(CMAKE_COMPILER_IS_GNUCXX)
 
 set(Boost_USE_STATIC_LIBS ON)
-find_package(Boost 1.39.0 COMPONENTS system thread REQUIRED)
+find_package(Boost 1.42.0 COMPONENTS system thread REQUIRED)
 
 CHECK_INCLUDE_FILE(getopt.h HAVE_GETOPT_H)
 CHECK_FUNCTION_EXISTS(getopt HAVE_GETOPT)
@@ -23,11 +21,18 @@ if(LIBPTHREAD_EXISTS)
     set(ADDITIONAL_LIBRARIES ${ADDITIONAL_LIBRARIES} pthread)
 endif(LIBPTHREAD_EXISTS)
 
+find_package(PkgConfig)
+pkg_check_modules(Confuse libconfuse)
+
 include_directories(${Boost_INCLUDE_DIRS}
+                    ${Confuse_INCLUDE_DIRS}
                     ${PROJECT_SOURCE_DIR}/src
                     ${PROJECT_BINARY_DIR}/src)
 
-link_directories(/usr/lib /usr/local/lib ${Boost_LIBRARY_DIRS})
+link_directories(/usr/lib
+                 /usr/local/lib
+                 ${Boost_LIBRARY_DIRS}
+                 ${Confuse_LIBRARY_DIRS})
 
 set(CPACK_PACKAGE_VERSION_MAJOR "1")
 set(CPACK_PACKAGE_VERSION_MINOR "0")
@@ -59,6 +64,7 @@ set(redirector_SOURCES
     block_page_manager.cpp
     config_manager.cpp
     config_reader.cpp
+    confuse_wrappers.hpp
     content_rule.cpp
     content_ruleset.cpp
     groups_manager.cpp
@@ -77,8 +83,8 @@ set(redirector_HEADERS
     config_manager.hpp
     config_reader.hpp
     content_rule.hpp
+    content_rule_condition.hpp
     content_ruleset.hpp
-    extension_filter.hpp
     groups_manager.hpp
     interface_categories.hpp
     interface_client.hpp
@@ -87,14 +93,9 @@ set(redirector_HEADERS
     subnet.hpp
     subnet_lockdown_manager.hpp
     tokenizer.hpp
-    utip_client.hpp
-    rules/default_content_rule.hpp
-    rules/ip_content_rule.hpp
-    rules/range_content_rule.hpp
-    rules/subnet_content_rule.hpp
-    rules/user_content_rule.hpp)
+    utip_client.hpp)
 
 add_executable(redirector ${redirector_SOURCES} ${redirector_HEADERS})
-target_link_libraries(redirector ${Boost_LIBRARIES} ${ADDITIONAL_LIBRARIES})
+target_link_libraries(redirector ${Boost_LIBRARIES} ${Confuse_LIBRARIES} ${ADDITIONAL_LIBRARIES})
 
 install(TARGETS redirector DESTINATION bin)

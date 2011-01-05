@@ -22,48 +22,21 @@ void content_rule::fetch_reference_time()
     reference_time_ = local_now->tm_hour * 60 + local_now->tm_min;
 }
 
-void content_rule::parse_base_specs(const std::string &val)
+content_rule::~content_rule()
 {
-    base_cats_.load(val);
+    BOOST_FOREACH(content_rule_condition *condition, conditions_)
+        delete condition;
 }
 
-void content_rule::parse_custom_specs(const std::string &val)
+void content_rule::parse_conditions(cfg_t *rule)
 {
-    allowed_custom_.assign(0);
-    blocked_custom_.assign(0);
-    mixed_custom_.assign(0);
-
-    if (val.empty() || val == "X")
-        return;
-
-    std::string last_number;
-    BOOST_FOREACH(char c, val) {
-        if (c == 'P' || c == 'D') {
-            size_t idx = boost::lexical_cast<size_t>(last_number);
-            last_number.erase();
-
-            if (idx >= INTERFACE_MAX_CUSTOM_LISTS) {
-                LOG_WARN("Ignoring custom list specification above the limit (%u%c)", idx, c);
-                continue;
-            }
-
-            size_t byte = idx / 8;
-            int bit = idx % 8;
-            if (c == 'P')
-                allowed_custom_[byte] |= bit;
-            else
-                blocked_custom_[byte] |= bit;
-            mixed_custom_[byte] |= bit;
-        }
-        else {
-            last_number += c;
-        }
-    }
+    // TODO
 }
 
-void content_rule::parse_time_specs(const std::string &val)
+void content_rule::parse_time_specs(cfg_t *rule)
 {
-    if (val == "X") {
+    size_t num_specs = cfg_size(rule, "activation_periods");
+    if (num_specs == 0) {
         time_spec_enabled_ = false;
         return;
     }
@@ -72,9 +45,9 @@ void content_rule::parse_time_specs(const std::string &val)
     for (int i = 0; i < 7; ++i)
         memset(&time_table_[i][0], 0, 180);
 
-    std::string line;
-    std::istringstream oss(val);
-    while (std::getline(oss, line, ',')) {
+    for (size_t i = 0; i < num_specs; ++i) {
+        std::string line(cfg_getnstr(rule, "activation_periods", i));
+
         std::string s_day, s_start, s_end;
         std::istringstream oss2(line);
         if (!std::getline(oss2, s_day, '-'))
@@ -92,46 +65,56 @@ void content_rule::parse_time_specs(const std::string &val)
         end = (end / 100) * 60 + end % 100;
 
         if (day > 6 || start > 1439 || end > 1440 || start > end)
-            throw std::runtime_error("Invalid time rule");
+            throw std::runtime_error("Invalid activation period");
 
         for (unsigned int i = start; i < end; ++i)
             time_table_[day][i / 8] |= 1 << (i % 8);
     }
 }
 
-void content_rule::require_args(const std::list<std::string> &args, size_t num)
+void content_rule::parse_custom(cfg_t *rule, const char *key, custom_bitset_t &bitset)
 {
-    if (args.size() < num + 3)
-        throw std::runtime_error("Missing arguments for content rule");
+    for (size_t i = 0; i < cfg_size(rule, key); ++i) {
+        int idx = cfg_getnint(rule, key, i);
+        if (idx >= INTERFACE_MAX_CUSTOM_LISTS) {
+            LOG_WARN("Ignoring custom list index above the limit (%d)", idx);
+            continue;
+        }
+        else if (idx < 0) {
+            throw std::runtime_error("Bad custom list index");
+        }
+        size_t byte = idx / 8;
+        int bit = 1 << (idx % 8);
+        bitset[byte] |= bit;
+        mixed_custom_[byte] |= bit;
+    }
 }
 
-void content_rule::load_base(std::list<std::string> &args)
+void content_rule::parse_custom_specs(cfg_t *rule)
 {
-    // Base list specs
-    parse_base_specs(args.front());
-    args.pop_front();
+    assert(INTERFACE_MAX_CUSTOM_LISTS % 8 == 0);
 
-    // Time specs
-    parse_time_specs(args.front());
-    args.pop_front();
+    allowed_custom_.assign(0);
+    blocked_custom_.assign(0);
+    mixed_custom_.assign(0);
 
-    // Bandwidth specs (ignored, for now)
-    args.pop_front();
-
-    // Custom list specs
-    if (args.empty())
-        parse_custom_specs("");
-    else
-        parse_custom_specs(args.front());
+    parse_custom(rule, "allowed_custom", allowed_custom_);
+    parse_custom(rule, "blocked_custom", blocked_custom_);
 }
 
-int content_rule::hexdec(const std::string &val)
+void content_rule::configure(cfg_t *rule)
 {
-    int ret;
-    std::istringstream iss(val);
-    iss >> std::hex >> ret;
-    if (iss.fail() && !iss.eof())
-        throw std::runtime_error("Bad format for hexadecimal number");
+    parse_conditions(rule);
+    parse_time_specs(rule);
+    parse_custom_specs(rule);
+    base_cats_.configure(rule);
+}
 
-    return ret;
+bool content_rule::matches(processed_access &pa) const
+{
+    BOOST_FOREACH(const content_rule_condition *condition, conditions_) {
+        if (!condition->matches(pa))
+            return false;
+    }
+    return true;
 }

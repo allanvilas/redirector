@@ -7,7 +7,6 @@
 #include "config.hpp"
 #include "config_manager.hpp"
 #include "content_rule.hpp"
-#include "extension_filter.hpp"
 #include "query_result.hpp"
 #include "stream_client.hpp"
 
@@ -46,8 +45,6 @@ class interface_client
             uint16_t response_code;
             uint32_t payload_len;
         } __attribute__((__packed__));
-
-        extension_filter m_ext;
 
 #ifdef INTERFACE_USING_LOCAL_SOCKET
         const boost::asio::local::stream_protocol::endpoint &endpoint() const

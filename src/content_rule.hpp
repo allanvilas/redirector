@@ -2,22 +2,24 @@
 #define CONTENT_RULE_HPP
 
 #include <boost/array.hpp>
-#include <list>
+#include <boost/noncopyable.hpp>
+#include <confuse.h>
 #include <stdint.h>
 #include <string>
 
 #include "config.hpp"
+#include "content_rule_condition.hpp"
 #include "interface_categories.hpp"
 #include "processed_access.hpp"
 
-class content_rule
+class content_rule : private boost::noncopyable
 {
     public:
         typedef boost::array<uint8_t, INTERFACE_MAX_CUSTOM_LISTS> custom_bitset_t;
 
         static void fetch_reference_time();
 
-        virtual ~content_rule() {}
+        ~content_rule();
 
         bool is_active() const
         {
@@ -25,36 +27,18 @@ class content_rule
                 || (time_table_[reference_day_][reference_time_ / 8] & 1 << (reference_time_ % 8));
         }
 
-        const interface_categories &get_base_cats() const
-        {
-            return base_cats_;
-        }
+        const interface_categories &get_base_cats() const { return base_cats_; }
+        const custom_bitset_t &get_allowed_custom() const { return allowed_custom_; }
+        const custom_bitset_t &get_blocked_custom() const { return blocked_custom_; }
+        const custom_bitset_t &get_mixed_custom() const { return mixed_custom_; }
 
-        const custom_bitset_t &get_allowed_custom() const
-        {
-            return allowed_custom_;
-        }
-
-        const custom_bitset_t &get_blocked_custom() const
-        {
-            return blocked_custom_;
-        }
-
-        const custom_bitset_t &get_mixed_custom() const
-        {
-            return mixed_custom_;
-        }
-
-        virtual void load(std::list<std::string> &args) = 0;
-        virtual bool matches(processed_access &pa) const = 0;
-
-    protected:
-        void require_args(const std::list<std::string> &args, size_t num);
-
-        void load_base(std::list<std::string> &args);
+        void configure(cfg_t *rule);
+        bool matches(processed_access &pa) const;
 
     private:
         static int reference_day_, reference_time_;
+
+        std::list<content_rule_condition *> conditions_;
 
         interface_categories base_cats_;
         custom_bitset_t allowed_custom_, blocked_custom_, mixed_custom_;
@@ -62,9 +46,10 @@ class content_rule
         bool time_spec_enabled_;
         uint8_t time_table_[7][180];
 
-        void parse_base_specs(const std::string &val);
-        void parse_custom_specs(const std::string &val);
-        void parse_time_specs(const std::string &val);
+        void parse_conditions(cfg_t *rule);
+        void parse_time_specs(cfg_t *rule);
+        void parse_custom(cfg_t *rule, const char *key, custom_bitset_t &bitset);
+        void parse_custom_specs(cfg_t *rule);
 
         int hexdec(const std::string &val);
 };

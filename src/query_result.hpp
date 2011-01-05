@@ -19,7 +19,6 @@ class query_result
             BLOCKED_CUSTOM_LIST,
             BLOCKED_SUBNET_LOCKDOWN,
             BLOCKED_ALL_BLOCKED,
-            BLOCKED_EXTENSION,
 
             ERROR_LICENSE = 2000,
             ERROR_COMMUNICATION,

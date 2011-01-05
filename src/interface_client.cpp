@@ -171,16 +171,6 @@ void interface_client::check(const std::string &url, const content_rule &rule, q
         qr.configure(query_result::ALLOWED_NO_MATCH);
     }
 
-    // Check for extension block
-    if (!will_block && m_ext.load(url)) {
-        if ((bcats.is_binary_ext_blocked() && m_ext.is_binary())
-                || (bcats.is_audio_ext_blocked() && m_ext.is_audio())
-                || (bcats.is_video_ext_blocked() && m_ext.is_video())) {
-            qr.configure(query_result::BLOCKED_EXTENSION);
-            will_block = true;
-        }
-    }
-
     // Check the block and allow all rules (they're mutually exclusive, their
     // representation in the bitset is misleading)
     if (will_block && bcats.is_all_allowed()) {

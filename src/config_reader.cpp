@@ -16,8 +16,7 @@ void config_reader::load(const std::string &filename)
 {
     std::ifstream f(filename.c_str());
     if (!f.is_open())
-        throw std::runtime_error("Failed to open for reading \
-(make sure it's accessible)");
+        throw std::runtime_error("Failed to open configuration file for reading (make sure it's accessible)");
 
     std::string line, section;
     size_t linecnt = 0;
