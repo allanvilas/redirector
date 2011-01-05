@@ -17,9 +17,9 @@ class logger : private boost::noncopyable
         logger();
         ~logger();
 
-        void log_info(const char *fmt, ...);
-        void log_warn(const char *fmt, ...);
-        void log_error(const char *fmt, ...);
+        void log_info(const char *fmt, ...) __attribute__((__format__(__printf__, 2, 3)));
+        void log_warn(const char *fmt, ...) __attribute__((__format__(__printf__, 2, 3)));
+        void log_error(const char *fmt, ...) __attribute__((__format__(__printf__, 2, 3)));
 
     private:
         boost::mutex mutex_;

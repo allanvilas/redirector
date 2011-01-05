@@ -133,7 +133,7 @@ int main(int argc, char **argv)
             ruleset.load(rules_file);
         }
         catch (std::exception &e) {
-            LOG_ERR("FATAL: Error loading %s", rules_file.c_str(), e.what());
+            LOG_ERR("FATAL: Error loading %s: %s", rules_file.c_str(), e.what());
             return EXIT_FAILURE;
         }
 
