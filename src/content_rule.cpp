@@ -6,8 +6,12 @@
 #include <list>
 #include <sstream>
 #include <stdexcept>
-#include <string>
 
+#include "conditions/ip_content_rule_condition.hpp"
+#include "conditions/group_content_rule_condition.hpp"
+#include "conditions/range_content_rule_condition.hpp"
+#include "conditions/subnet_content_rule_condition.hpp"
+#include "conditions/user_content_rule_condition.hpp"
 #include "config.hpp"
 #include "content_rule.hpp"
 #include "logger.hpp"
@@ -22,15 +26,27 @@ void content_rule::fetch_reference_time()
     reference_time_ = local_now->tm_hour * 60 + local_now->tm_min;
 }
 
-content_rule::~content_rule()
-{
-    BOOST_FOREACH(content_rule_condition *condition, conditions_)
-        delete condition;
-}
-
 void content_rule::parse_conditions(cfg_t *rule)
 {
-    // TODO
+#define IF_CREATE_CONDITION(key, cls) \
+    if (cfg_size(match, key)) { \
+        cls *cond = new cls; \
+        cond_list->push_back(cond); \
+        cond->configure(cfg_getstr(match, key)); \
+    }
+
+    for (size_t i = 0; i < cfg_size(rule, "match"); ++i) {
+        boost::ptr_list<content_rule_condition> *cond_list = new boost::ptr_list<content_rule_condition>;
+        conditions_.push_back(cond_list);
+        cfg_t *match = cfg_getnsec(rule, "match", i);
+        IF_CREATE_CONDITION("ip", ip_content_rule_condition)
+        else IF_CREATE_CONDITION("subnet", subnet_content_rule_condition)
+        else IF_CREATE_CONDITION("range", range_content_rule_condition)
+        else IF_CREATE_CONDITION("user", user_content_rule_condition)
+        else IF_CREATE_CONDITION("group", group_content_rule_condition)
+    }
+
+#undef IF_CREATE_CONDITION
 }
 
 void content_rule::parse_time_specs(cfg_t *rule)
@@ -112,9 +128,18 @@ void content_rule::configure(cfg_t *rule)
 
 bool content_rule::matches(processed_access &pa) const
 {
-    BOOST_FOREACH(const content_rule_condition *condition, conditions_) {
-        if (!condition->matches(pa))
-            return false;
+    boost::ptr_list<boost::ptr_list<content_rule> >::const_iterator it;
+    for (it = conditions_.begin(); it != conditions_.end(); ++it) {
+        bool does_match = true;
+        boost::ptr_list<content_rule>::const_iterator it2;
+        for (it2 = it->begin(); it2 != it->end(); ++it2) {
+            if (!it2->matches(pa)) {
+                does_match = false;
+                break;
+            }
+        }
+        if (does_match)
+            return true;
     }
-    return true;
+    return false;
 }

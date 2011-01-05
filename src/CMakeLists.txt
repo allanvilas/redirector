@@ -77,6 +77,11 @@ set(redirector_SOURCES
     utip_client.cpp)
 
 set(redirector_HEADERS
+    conditions/group_content_rule_condition.hpp
+    conditions/ip_content_rule_condition.hpp
+    conditions/range_content_rule_condition.hpp
+    conditions/subnet_content_rule_condition.hpp
+    conditions/user_content_rule_condition.hpp
     access_logger.hpp
     block_page_manager.hpp
     config.hpp

@@ -1,6 +1,7 @@
 #ifndef CONTENT_RULE_HPP
 #define CONTENT_RULE_HPP
 
+#include <boost/ptr_container/ptr_list.hpp>
 #include <boost/array.hpp>
 #include <boost/noncopyable.hpp>
 #include <confuse.h>
@@ -19,8 +20,6 @@ class content_rule : private boost::noncopyable
 
         static void fetch_reference_time();
 
-        ~content_rule();
-
         bool is_active() const
         {
             return !time_spec_enabled_
@@ -38,7 +37,7 @@ class content_rule : private boost::noncopyable
     private:
         static int reference_day_, reference_time_;
 
-        std::list<content_rule_condition *> conditions_;
+        boost::ptr_list<boost::ptr_list<content_rule_condition> > conditions_;
 
         interface_categories base_cats_;
         custom_bitset_t allowed_custom_, blocked_custom_, mixed_custom_;

@@ -3,12 +3,15 @@
 #
 # The rules are evaluated in the order they appear in the configuration file.
 
-# Supported conditions are:
+# Supported conditions for the match sections are:
 #  * IPv4 (ip = "1.2.3.4")
 #  * IPv4 subnet (subnet = "1.2.3.0/24")
 #  * IPv4 range (range = "1.2.3.4-1.2.3.6")
 #  * User name (user = "foo")
 #  * Group name (group = "bar")
+#
+# The conditions are ANDed together in the same match section. Multiple match
+# sections in the same rule are ORed together.
 #
 # For the activation periods, the first number is the day of the week (sunday
 # is 0). The two other numbers are the start time and the end time in hhmm
@@ -23,7 +26,7 @@
 #
 rule {
     # The conditions to match this rule
-    conditions { user = "foo" }
+    match { user = "foo" }
 
     # Time periods during which this rule is active
     activation_periods = { "1-1430-1500", "5-1730-2145" }
@@ -45,12 +48,20 @@ rule {
 }
 
 #
-# A more elaborated rule that matches user bar from IP 1.2.3.4
+# A more complex rule that matches user bar from IP 1.2.3.4, users in the group
+# baz from the 10.5.2.0/24 subnet or anyone in the 10.7.2.5-10.7.2.10 range
 #
 rule {
-    conditions {
+    match {
         user = "bar"
         ip = "1.2.3.4"
+    }
+    match {
+        group = "baz"
+        subnet = "10.5.2.0/24"
+    }
+    match {
+        range = "10.7.2.5-10.7.2.10"
     }
     all_allowed = true
 }

@@ -31,17 +31,17 @@ content_ruleset::~content_ruleset()
 
 void content_ruleset::load(const std::string &filename)
 {
-    static cfg_opt_t condition_opts[] = {
-        CPP_CFG_STR("ip", NULL, CFGF_NONE),
-        CPP_CFG_STR("subnet", NULL, CFGF_NONE),
-        CPP_CFG_STR("range", NULL, CFGF_NONE),
-        CPP_CFG_STR("user", NULL, CFGF_NONE),
-        CPP_CFG_STR("group", NULL, CFGF_NONE),
+    static cfg_opt_t match_opts[] = {
+        CPP_CFG_STR("ip", NULL, CFGF_NODEFAULT),
+        CPP_CFG_STR("subnet", NULL, CFGF_NODEFAULT),
+        CPP_CFG_STR("range", NULL, CFGF_NODEFAULT),
+        CPP_CFG_STR("user", NULL, CFGF_NODEFAULT),
+        CPP_CFG_STR("group", NULL, CFGF_NODEFAULT),
         CFG_END()
     };
 
     cfg_opt_t rule_opts[] = {
-        CPP_CFG_SEC("conditions", condition_opts, CFGF_NONE),
+        CPP_CFG_SEC("match", match_opts, CFGF_MULTI),
         CPP_CFG_STR_LIST("activation_periods", "{}", CFGF_NONE),
         CPP_CFG_BOOL("all_allowed", cfg_false, CFGF_NONE),
         CPP_CFG_BOOL("all_blocked", cfg_false, CFGF_NONE),

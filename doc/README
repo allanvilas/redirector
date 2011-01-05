@@ -1,6 +1,6 @@
 Dependências:
 
-- boost (system, thread e os headers de regex) >=1.42.0
+- boost (headers, system e thread) >=1.42.0
 - pthreads
 - libconfuse
 - pkg-config
