@@ -127,7 +127,7 @@ void content_rule::configure(cfg_t *rule)
 
     if (cfg_size(rule, "traffic_quota")) {
         std::string quota_str(cfg_getstr(rule, "traffic_quota"));
-        if (quota_str.empty() == 0)
+        if (quota_str.empty())
             throw std::runtime_error("Invalid traffic quota specification");
         uint64_t multiplier = 1;
         char unit = quota_str[quota_str.size() - 1];
@@ -139,7 +139,7 @@ void content_rule::configure(cfg_t *rule)
             multiplier = 1024LL * 1024LL * 1024LL;
         if (multiplier != 1LL) {
             quota_str = quota_str.substr(0, quota_str.size() - 1);
-            if (quota_str.empty() == 0)
+            if (quota_str.empty())
                 throw std::runtime_error("Invalid traffic quota specification");
         }
         traffic_quota_ = boost::lexical_cast<uint64_t>(quota_str) * multiplier;
