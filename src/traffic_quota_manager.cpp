@@ -64,7 +64,7 @@ bool traffic_quota_manager::is_over_quota(const processed_access &pa, uint64_t q
         usage = it2->second;
     }
     else {
-        it->second;
+        usage = it->second;
     }
     return usage > quota;
 }
