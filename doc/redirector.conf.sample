@@ -34,6 +34,12 @@ SubnetLockdown true
 TrafficQuotas false
 
 ;
+; TimeQuotas: If set to true, you must specify a time quota database file that
+; will be used to impose time quotas to users. Defaults to false.
+;
+TimeQuotas true
+
+;
 ; BlockPage: URL of the block page. This URL will be redirected to the users
 ; that access blocked content. Some GET parameters will be appended to this
 ; URL, informing the blocked URL, the categories that matched and the reason

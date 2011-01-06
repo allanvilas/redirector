@@ -3,13 +3,13 @@
 #include <fstream>
 #include <stdexcept>
 
-#include "traffic_quota_manager.hpp"
+#include "quota_manager.hpp"
 
-void traffic_quota_manager::load(const std::string &filename)
+void quota_manager::load(const std::string &filename)
 {
     std::ifstream f(filename.c_str());
     if (f.fail())
-        throw std::runtime_error("Failed to open traffic quota database file for reading (make sure it's accessible)");
+        throw std::runtime_error("Failed to open quota database file for reading (make sure it's accessible)");
 
     f.exceptions(std::ifstream::badbit);
     std::string line;
@@ -53,7 +53,7 @@ void traffic_quota_manager::load(const std::string &filename)
     }
 }
 
-bool traffic_quota_manager::is_over_quota(const processed_access &pa, uint64_t quota) const
+bool quota_manager::is_over_quota(const processed_access &pa, uint64_t quota) const
 {
     uint64_t usage;
     std::map<std::string, uint64_t>::const_iterator it = user_usage_.find(pa.get_src_user());

@@ -23,6 +23,9 @@
 # Traffic quota values are indicated in bytes, but you can use the "K", "M" and
 # "G" suffixes to indicate kibibytes, mebibytes and gibibytes, respectively.
 #
+# Time quota values are indicated in seconds, but you can use the "m" or "h"
+# suffixes to indicate minutes and hours, respectively.
+#
 
 #
 # A simple rule that matches user foo and specifies all possible rule options
@@ -51,6 +54,9 @@ rule {
 
     # Traffic quota for this rule (per user or IP)
     traffic_quota = "20M"
+
+    # Time quota for this rule (per user or IP)
+    time_quota = "5h"
 }
 
 #

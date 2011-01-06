@@ -45,6 +45,10 @@ void config_manager::load(const std::string &filename)
     if (!cr.get<bool>(using_traffic_quotas_, "trafficquotas"))
         using_traffic_quotas_ = false;
 
+    // TIMEQUOTAS
+    if (!cr.get<bool>(using_time_quotas_, "timequotas"))
+        using_time_quotas_ = false;
+
     // BLOCKPAGE
     cr.get<std::string>(block_page_, "blockpage");
     if (block_page_.empty())

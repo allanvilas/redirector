@@ -19,7 +19,7 @@ USER foo 13613613
 USER bar 25156747
 
 ;
-; Per IP stats
+; Per-IP stats
 ;
 IP 1.2.3.4 5216361
 IP 5.2.5.6 12516163

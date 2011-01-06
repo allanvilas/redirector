@@ -31,6 +31,7 @@ class config_manager : private boost::noncopyable
         bool is_using_subnet_lockdown() const { return using_subnet_lockdown_; }
         bool is_using_custom_block_pages() const { return using_custom_block_pages_; }
         bool is_using_traffic_quotas() const { return using_traffic_quotas_; }
+        bool is_using_time_quotas() const { return using_time_quotas_; }
 
         const std::list<std::string> &get_skipped_prefixes() const { return skipped_prefixes_; }
 
@@ -38,7 +39,8 @@ class config_manager : private boost::noncopyable
         interface_protocol_type::endpoint interface_endpoint_;
         utip_protocol_type::endpoint utip_endpoint_;
 
-        bool using_utip_, using_subnet_lockdown_, using_custom_block_pages_, using_traffic_quotas_;
+        bool using_utip_, using_subnet_lockdown_, using_custom_block_pages_;
+        bool using_traffic_quotas_, using_time_quotas_;
         std::string block_page_, license_page_, error_page_;
         std::list<std::string> skipped_prefixes_;
 

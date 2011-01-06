@@ -37,6 +37,7 @@ Arguments:\n\
   -h          Display this usage information message\n\
   -k          Only parse the rules file and exit\n\
   -l <file>   Use <file> as the log file\n\
+  -q <file>   Use <file> as the time quota database\n\
   -r <file>   Use <file> as the rules file\n\
   -s <file>   Use <file> as the subnet lockdown file\n\
   -t <file>   Use <file> as the traffic quota database\n\
@@ -51,12 +52,13 @@ int main(int argc, char **argv)
     std::string subnet_lockdown_file = DEFAULT_SUBNET_LOCKDOWN_FILE;
     std::string custom_block_pages_file = DEFAULT_CUSTOM_BLOCK_PAGES_FILE;
     std::string traffic_quota_db_file = DEFAULT_TRAFFIC_QUOTA_DATABASE_FILE;
+    std::string time_quota_db_file = DEFAULT_TIME_QUOTA_DATABASE_FILE;
     std::string log_file = DEFAULT_LOG_FILE;
     bool parse_only = false;
 
     // Parse the command line arguments
     int c;
-    while ((c = getopt(argc, argv, "Vb:c:g:hkl:r:s:t:")) != -1) {
+    while ((c = getopt(argc, argv, "Vb:c:g:hkl:q:r:s:t:")) != -1) {
         switch (c)
         {
             case 'V':
@@ -85,6 +87,10 @@ int main(int argc, char **argv)
 
             case 'l':
                 log_file = optarg;
+                break;
+
+            case 'q':
+                time_quota_db_file = optarg;
                 break;
 
             case 'r':
@@ -171,6 +177,17 @@ int main(int argc, char **argv)
             }
             catch (std::exception &e) {
                 LOG_ERR("FATAL: Error loading %s: %s", traffic_quota_db_file.c_str(), e.what());
+                return EXIT_FAILURE;
+            }
+        }
+
+        // Load the time quota database
+        if (g_config_manager.is_using_time_quotas()) {
+            try {
+                ruleset.load_time_quotas(time_quota_db_file);
+            }
+            catch (std::exception &e) {
+                LOG_ERR("FATAL: Error loading %s: %s", time_quota_db_file.c_str(), e.what());
                 return EXIT_FAILURE;
             }
         }

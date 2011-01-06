@@ -144,6 +144,30 @@ void content_rule::configure(cfg_t *rule)
         }
         traffic_quota_ = boost::lexical_cast<uint64_t>(quota_str) * multiplier;
     }
+    else {
+        traffic_quota_ = boost::none;
+    }
+
+    if (cfg_size(rule, "time_quota")) {
+        std::string quota_str(cfg_getstr(rule, "time_quota"));
+        if (quota_str.empty())
+            throw std::runtime_error("Invalid time quota specification");
+        uint64_t multiplier = 1;
+        char unit = quota_str[quota_str.size() - 1];
+        if (unit == 'm')
+            multiplier = 60LL;
+        else if (unit == 'h')
+            multiplier = 60LL * 60LL;
+        if (multiplier != 1LL) {
+            quota_str = quota_str.substr(0, quota_str.size() - 1);
+            if (quota_str.empty())
+                throw std::runtime_error("Invalid time quota specification");
+        }
+        time_quota_ = boost::lexical_cast<uint64_t>(quota_str) * multiplier;
+    }
+    else {
+        time_quota_ = boost::none;
+    }
 }
 
 bool content_rule::matches(processed_access &pa) const

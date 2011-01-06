@@ -1,5 +1,5 @@
-#ifndef TRAFFIC_QUOTA_MANAGER_HPP
-#define TRAFFIC_QUOTA_MANAGER_HPP
+#ifndef QUOTA_MANAGER_HPP
+#define QUOTA_MANAGER_HPP
 
 #include <map>
 #include <stdint.h>
@@ -7,7 +7,7 @@
 
 #include "processed_access.hpp"
 
-class traffic_quota_manager
+class quota_manager
 {
     public:
         void load(const std::string &filename);

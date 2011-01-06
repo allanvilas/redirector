@@ -1,0 +1,25 @@
+;
+; Sample NetFilter Redirector time quota database.
+;
+; This file has a more strict syntax for legacy reasons. Comments are only
+; allowed at the beginning of each line and everything is case-sensitive.
+;
+; You're generally not going to use this file directly. You'll want to update
+; it from an external program to reflect time usage.
+;
+; All quotas are in seconds (remember, you're not supposed to write this file
+; manually). The values are interpreted as unsigned 64-bit values, so they will
+; probably not overflow during our lifetime.
+;
+
+;
+; Per-user stats
+;
+USER foo 1264
+USER bar 30526
+
+;
+; Per-IP stats
+;
+IP 1.2.3.4 364
+IP 5.2.5.6 6361

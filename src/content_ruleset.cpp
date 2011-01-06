@@ -51,6 +51,7 @@ void content_ruleset::load(const std::string &filename)
         CPP_CFG_BOOL("apply_whitelist", cfg_true, CFGF_NONE),
         CPP_CFG_BOOL("apply_blacklist", cfg_true, CFGF_NONE),
         CPP_CFG_STR("traffic_quota", 0, CFGF_NODEFAULT),
+        CPP_CFG_STR("time_quota", 0, CFGF_NODEFAULT),
         CFG_END()
     };
 
@@ -187,6 +188,17 @@ void content_ruleset::evaluate(processed_access &pa)
         boost::optional<uint64_t> quota(rule->get_traffic_quota());
         if (quota && traffic_quota_.is_over_quota(pa, *quota)) {
             query_result qr(query_result::BLOCKED_TRAFFIC_QUOTA);
+            g_access_logger.log(pa, qr);
+            send_block_page(pa, qr);
+            return;
+        }
+    }
+
+    // Check the time quotas
+    if (g_config_manager.is_using_time_quotas()) {
+        boost::optional<uint64_t> quota(rule->get_time_quota());
+        if (quota && time_quota_.is_over_quota(pa, *quota)) {
+            query_result qr(query_result::BLOCKED_TIME_QUOTA);
             g_access_logger.log(pa, qr);
             send_block_page(pa, qr);
             return;

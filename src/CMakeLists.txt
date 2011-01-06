@@ -72,9 +72,9 @@ set(redirector_SOURCES
     interface_client.cpp
     logger.cpp
     main.cpp
+    quota_manager.cpp
     subnet.cpp
     subnet_lockdown_manager.cpp
-    traffic_quota_manager.cpp
     utip_client.cpp)
 
 set(redirector_HEADERS
@@ -96,10 +96,10 @@ set(redirector_HEADERS
     interface_client.hpp
     logger.hpp
     processed_access.hpp
+    quota_manager.hpp
     subnet.hpp
     subnet_lockdown_manager.hpp
     tokenizer.hpp
-    traffic_quota_manager.hpp
     utip_client.hpp)
 
 add_executable(redirector ${redirector_SOURCES} ${redirector_HEADERS})

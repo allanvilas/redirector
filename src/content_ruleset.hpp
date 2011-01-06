@@ -13,8 +13,8 @@
 #include "interface_client.hpp"
 #include "processed_access.hpp"
 #include "query_result.hpp"
+#include "quota_manager.hpp"
 #include "subnet_lockdown_manager.hpp"
-#include "traffic_quota_manager.hpp"
 #include "utip_client.hpp"
 
 class content_ruleset : private boost::noncopyable
@@ -28,6 +28,7 @@ class content_ruleset : private boost::noncopyable
         void load_subnet_lockdown(const std::string &filename) { subnet_lockdown_.load(filename); }
         void load_custom_block_pages(const std::string &filename) { block_pages_.load(filename); }
         void load_traffic_quotas(const std::string &filename) { traffic_quota_.load(filename); }
+        void load_time_quotas(const std::string &filename) { time_quota_.load(filename); }
 
         void evaluate(processed_access &pa);
 
@@ -37,7 +38,8 @@ class content_ruleset : private boost::noncopyable
         groups_manager groups_;
         subnet_lockdown_manager subnet_lockdown_;
         block_page_manager block_pages_;
-        traffic_quota_manager traffic_quota_;
+        quota_manager traffic_quota_;
+        quota_manager time_quota_;
 
         std::list<content_rule *> rules_;
 
