@@ -28,10 +28,10 @@ DCAgent 10.0.0.4:8848
 SubnetLockdown true
 
 ;
-; TrafficQuota: If set to true, you must specify download quota files that will
-; be used to impose traffic quotas to users. Defaults to false.
+; TrafficQuotas: If set to true, you must specify a traffic quota database file
+; that will be used to impose traffic quotas to users. Defaults to false.
 ;
-TrafficQuota false
+TrafficQuotas false
 
 ;
 ; BlockPage: URL of the block page. This URL will be redirected to the users
