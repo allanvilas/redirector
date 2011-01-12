@@ -45,6 +45,8 @@ class content_ruleset : private boost::noncopyable
 
         const content_rule *find_rule(processed_access &pa);
 
+        void run_quota_exceeded_command(const std::string &cmd, const processed_access &pa);
+
         void send_allowed();
         void send_page(const processed_access &pa, const std::string &page);
 

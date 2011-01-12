@@ -2,11 +2,13 @@
 #include <boost/foreach.hpp>
 #include <boost/lexical_cast.hpp>
 #include <boost/optional.hpp>
+#include <sys/wait.h>
 #include <cstdio>
 #include <iostream>
 #include <list>
 #include <string>
 #include <stdexcept>
+#include <unistd.h>
 
 #include "access_logger.hpp"
 #include "config_manager.hpp"
@@ -52,6 +54,7 @@ void content_ruleset::load(const std::string &filename)
         CPP_CFG_BOOL("apply_blacklist", cfg_true, CFGF_NONE),
         CPP_CFG_STR("traffic_quota", 0, CFGF_NODEFAULT),
         CPP_CFG_STR("time_quota", 0, CFGF_NODEFAULT),
+        CPP_CFG_STR("quota_exceeded_command", 0, CFGF_NODEFAULT),
         CFG_END()
     };
 
@@ -87,6 +90,24 @@ void content_ruleset::load(const std::string &filename)
     }
 
     cfg_free(cfg);
+}
+
+void content_ruleset::run_quota_exceeded_command(const std::string &cmd, const processed_access &pa)
+{
+    std::string newcmd(boost::replace_all_copy(cmd, "%ADDRESS%", pa.get_src_address().to_string()));
+    if (fork() == 0) {
+        if (fork() == 0) {
+            static const char *shell = NULL;
+            if (!shell) {
+                shell = getenv("SHELL");
+                if (!shell)
+                    shell = "/bin/sh";
+            }
+            execl(shell, shell, "-c", newcmd.c_str(), NULL);
+        }
+        exit(0);
+    }
+    wait(NULL);
 }
 
 inline void content_ruleset::send_allowed()
@@ -187,6 +208,8 @@ void content_ruleset::evaluate(processed_access &pa)
     if (g_config_manager.is_using_traffic_quotas()) {
         boost::optional<uint64_t> quota(rule->get_traffic_quota());
         if (quota && traffic_quota_.is_over_quota(pa, *quota)) {
+            if (!rule->quota_exceeded_command().empty())
+                run_quota_exceeded_command(rule->quota_exceeded_command(), pa);
             query_result qr(query_result::BLOCKED_TRAFFIC_QUOTA);
             g_access_logger.log(pa, qr);
             send_block_page(pa, qr);
@@ -198,6 +221,8 @@ void content_ruleset::evaluate(processed_access &pa)
     if (g_config_manager.is_using_time_quotas()) {
         boost::optional<uint64_t> quota(rule->get_time_quota());
         if (quota && time_quota_.is_over_quota(pa, *quota)) {
+            if (!rule->quota_exceeded_command().empty())
+                run_quota_exceeded_command(rule->quota_exceeded_command(), pa);
             query_result qr(query_result::BLOCKED_TIME_QUOTA);
             g_access_logger.log(pa, qr);
             send_block_page(pa, qr);

@@ -57,6 +57,9 @@ rule {
 
     # Time quota for this rule (per user or IP)
     time_quota = "5h"
+
+    # Command to be run when any quota is exceeded for this rule
+    quota_exceeded_command = "/bin/echo 'uh oh, rule has exceeded its quota for address %ADDRESS%' >/tmp/quotas.txt"
 }
 
 #

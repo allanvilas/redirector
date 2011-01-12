@@ -168,6 +168,11 @@ void content_rule::configure(cfg_t *rule)
     else {
         time_quota_ = boost::none;
     }
+
+    if (cfg_size(rule, "quota_exceeded_command"))
+        quota_exceeded_command_ = cfg_getstr(rule, "quota_exceeded_command");
+    else
+        quota_exceeded_command_.erase();
 }
 
 bool content_rule::matches(processed_access &pa) const
