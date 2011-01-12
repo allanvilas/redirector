@@ -26,7 +26,7 @@ static void sighup_handler(int sig)
 static void show_usage(std::ostream &out)
 {
     out << "\
-Usage: netfilter [args]\n\
+Usage: redirector [args]\n\
 \n\
 Arguments:\n\
 \n\
