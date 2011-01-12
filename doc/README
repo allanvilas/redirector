@@ -3,4 +3,5 @@ Dependências:
 - boost (headers, system e thread) >=1.42.0
 - pthreads
 - libconfuse
+- libprotobuf (e compiler protoc)
 - pkg-config

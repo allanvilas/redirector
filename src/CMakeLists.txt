@@ -3,8 +3,8 @@ include(CheckIncludeFile)
 include(CheckLibraryExists)
 
 if(CMAKE_COMPILER_IS_GNUCXX)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Werror")
-    set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -ggdb")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Werror -Wl,--as-needed")
+    set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -ggdb -Wl,--as-needed")
 endif(CMAKE_COMPILER_IS_GNUCXX)
 
 set(Boost_USE_STATIC_LIBS ON)
@@ -18,27 +18,44 @@ endif(NOT HAVE_GETOPT)
 
 CHECK_LIBRARY_EXISTS(pthread pthread_create "" LIBPTHREAD_EXISTS)
 if(LIBPTHREAD_EXISTS)
-    set(ADDITIONAL_LIBRARIES ${ADDITIONAL_LIBRARIES} pthread)
+    set(pthread_LIBRARIES pthread)
 endif(LIBPTHREAD_EXISTS)
 
 find_package(PkgConfig)
 pkg_check_modules(Confuse libconfuse)
+pkg_check_modules(Protobuf protobuf)
+
+find_program(PROTOC_EXECUTABLE NAMES protoc PATHS /usr/bin /usr/local/bin DOC "Protobuf compiler executable")
+mark_as_advanced(PROTOC_EXECUTABLE)
+
+set(PROTOBUF_FILES utip.proto)
+foreach(name ${PROTOBUF_FILES})
+    get_filename_component(noext ${name} NAME_WE)
+    add_custom_command(
+        OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/${noext}.pb.cc" "${CMAKE_CURRENT_BINARY_DIR}/${noext}.pb.h"
+        DEPENDS ${name}
+        COMMAND ${PROTOC_EXECUTABLE} --cpp_out=${CMAKE_CURRENT_BINARY_DIR} ${name}
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        COMMENT "Compiling ${name}")
+endforeach(name)
 
 include_directories(${Boost_INCLUDE_DIRS}
                     ${Confuse_INCLUDE_DIRS}
-                    ${PROJECT_SOURCE_DIR}/src
-                    ${PROJECT_BINARY_DIR}/src)
+                    ${Protobuf_INCLUDE_DIRS}
+                    ${CMAKE_CURRENT_SOURCE_DIR}
+                    ${CMAKE_CURRENT_BINARY_DIR})
 
 link_directories(/usr/lib
                  /usr/local/lib
                  ${Boost_LIBRARY_DIRS}
-                 ${Confuse_LIBRARY_DIRS})
+                 ${Confuse_LIBRARY_DIRS}
+                 ${Protobuf_LIBRARY_DIRS})
 
 set(CPACK_PACKAGE_VERSION_MAJOR "1")
 set(CPACK_PACKAGE_VERSION_MINOR "0")
 set(CPACK_PACKAGE_VERSION_PATCH "0")
 set(CPACK_SOURCE_GENERATOR "TGZ")
-set(CPACK_SOURCE_PACKAGE_FILE_NAME "${PROJECT_NAME}-${CPACK_PACKAGE_VERSION_MAJOR}.${CPACK_PACKAGE_VERSION_MINOR}.${CPACK_PACKAGE_VERSION_PATCH}")
+set(CPACK_SOURCE_PACKAGE_FILE_NAME "${CMAKE_CURRENT_NAME}-${CPACK_PACKAGE_VERSION_MAJOR}.${CPACK_PACKAGE_VERSION_MINOR}.${CPACK_PACKAGE_VERSION_PATCH}")
 include(CPack)
 
 set(REDIRECTOR_VERSION_STRING "${CPACK_PACKAGE_VERSION_MAJOR}.${CPACK_PACKAGE_VERSION_MINOR}.${CPACK_PACKAGE_VERSION_PATCH}")
@@ -57,9 +74,10 @@ set(SYSCONFDIR "${CMAKE_INSTALL_PREFIX}/etc" CACHE PATH "System configuration di
 
 mark_as_advanced(LOCALSTATEDIR SYSCONFDIR)
 
-configure_file(config.hpp.in ${PROJECT_BINARY_DIR}/src/config.hpp)
+configure_file(config.hpp.in ${CMAKE_CURRENT_BINARY_DIR}/config.hpp)
 
 set(redirector_SOURCES
+    ${CMAKE_CURRENT_BINARY_DIR}/utip.pb.cc
     access_logger.cpp
     block_page_manager.cpp
     config_manager.cpp
@@ -78,6 +96,8 @@ set(redirector_SOURCES
     utip_client.cpp)
 
 set(redirector_HEADERS
+    ${CMAKE_CURRENT_BINARY_DIR}/config.hpp
+    ${CMAKE_CURRENT_BINARY_DIR}/utip.pb.h
     conditions/group_content_rule_condition.hpp
     conditions/ip_content_rule_condition.hpp
     conditions/range_content_rule_condition.hpp
@@ -100,9 +120,15 @@ set(redirector_HEADERS
     subnet.hpp
     subnet_lockdown_manager.hpp
     tokenizer.hpp
-    utip_client.hpp)
+    utip_client.hpp
+    utip_headers.hpp)
 
 add_executable(redirector ${redirector_SOURCES} ${redirector_HEADERS})
-target_link_libraries(redirector ${Boost_LIBRARIES} ${Confuse_LIBRARIES} ${ADDITIONAL_LIBRARIES})
+target_link_libraries(
+    redirector
+    ${Boost_LIBRARIES}
+    ${Confuse_LIBRARIES}
+    ${Protobuf_LIBRARIES}
+    ${pthread_LIBRARIES})
 
 install(TARGETS redirector DESTINATION bin)
