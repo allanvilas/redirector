@@ -118,12 +118,6 @@ inline void content_ruleset::send_allowed()
 
 void content_ruleset::send_page(const processed_access &pa, const std::string &page)
 {
-    BOOST_FOREACH(const std::string &prefix, g_config_manager.get_skipped_prefixes()) {
-        if (boost::algorithm::starts_with(pa.get_url(), prefix)) {
-            send_allowed();
-            return;
-        }
-    }
     std::cout << "302:" << page << std::endl;
 }
 
@@ -180,6 +174,14 @@ const content_rule *content_ruleset::find_rule(processed_access &pa)
 
 void content_ruleset::evaluate(processed_access &pa)
 {
+    // Check the skipped prefixes
+    BOOST_FOREACH(const std::string &prefix, g_config_manager.get_skipped_prefixes()) {
+        if (boost::algorithm::starts_with(pa.get_url(), prefix)) {
+            send_allowed();
+            return;
+        }
+    }
+
     // If there's no source user, try to resolve it with utip
     if (utip_.get() && pa.get_src_user().empty())
         utip_->resolve(pa);
