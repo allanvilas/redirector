@@ -201,7 +201,7 @@ void interface_client::check(const std::string &url, const content_rule &rule, q
         if (!will_block) {
             will_block = check_custom(&rule.get_blocked_custom()[0], custom_bitset,
                     custom_len, boost::bind(&query_result::configure_index, &qr,
-                        query_result::ALLOWED_CUSTOM_LIST, _1));
+                        query_result::BLOCKED_CUSTOM_LIST, _1));
         }
         if (will_block) {
             will_block = !check_custom(&rule.get_allowed_custom()[0], custom_bitset,
