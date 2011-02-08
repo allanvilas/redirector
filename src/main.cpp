@@ -17,10 +17,16 @@
 #include "processed_access.hpp"
 
 static bool s_sig_hup = false;
+static bool s_sig_usr1 = false;
 
 static void sighup_handler(int sig)
 {
     s_sig_hup = true;
+}
+
+static void sigusr1_handler(int sig)
+{
+    s_sig_usr1 = true;
 }
 
 static void show_usage(std::ostream &out)
@@ -126,94 +132,112 @@ int main(int argc, char **argv)
         return EXIT_SUCCESS;
     }
 
+    bool first = true;
     std::string line;
     do {
-        if (s_sig_hup)
-            LOG_INFO("Received SIGHUP, reloading configuration");
-
-        // Parse the config file
-        try {
-            g_config_manager.load(config_file);
-        }
-        catch (std::exception &e) {
-            LOG_ERR("FATAL: Error loading %s: %s", config_file.c_str(), e.what());
-            return EXIT_FAILURE;
+        if (!first) {
+            if (s_sig_hup)
+                LOG_INFO("Received SIGHUP, reloading configuration");
+            else if (s_sig_usr1)
+                LOG_INFO("Received SIGUSR1, reloading quota databases");
         }
 
-        // Parse the rules file
         content_ruleset ruleset;
-        try {
-            ruleset.load(rules_file);
-        }
-        catch (std::exception &e) {
-            LOG_ERR("FATAL: Error loading %s: %s", rules_file.c_str(), e.what());
-            return EXIT_FAILURE;
-        }
-
-        // Load the groups
-        try {
-            ruleset.load_groups(groups_file);
-        }
-        catch (std::exception &e) {
-            LOG_ERR("FATAL: Error loading %s: %s", groups_file.c_str(), e.what());
-            return EXIT_FAILURE;
-        }
-
-        // Load the subnet lockdown rules
-        if (g_config_manager.is_using_subnet_lockdown()) {
+        if (first || s_sig_hup) {
+            // Parse the config file
             try {
-                ruleset.load_subnet_lockdown(subnet_lockdown_file);
+                g_config_manager.load(config_file);
             }
             catch (std::exception &e) {
-                LOG_ERR("FATAL: Error loading %s: %s", subnet_lockdown_file.c_str(), e.what());
+                LOG_ERR("FATAL: Error loading %s: %s", config_file.c_str(), e.what());
                 return EXIT_FAILURE;
             }
-        }
 
-        // Load the traffic quota database
-        if (g_config_manager.is_using_traffic_quotas()) {
+            // Parse the rules file
             try {
-                ruleset.load_traffic_quotas(traffic_quota_db_file);
+                ruleset.load(rules_file);
             }
             catch (std::exception &e) {
-                LOG_ERR("FATAL: Error loading %s: %s", traffic_quota_db_file.c_str(), e.what());
+                LOG_ERR("FATAL: Error loading %s: %s", rules_file.c_str(), e.what());
                 return EXIT_FAILURE;
             }
-        }
 
-        // Load the time quota database
-        if (g_config_manager.is_using_time_quotas()) {
+            // Load the groups
             try {
-                ruleset.load_time_quotas(time_quota_db_file);
+                ruleset.load_groups(groups_file);
             }
             catch (std::exception &e) {
-                LOG_ERR("FATAL: Error loading %s: %s", time_quota_db_file.c_str(), e.what());
+                LOG_ERR("FATAL: Error loading %s: %s", groups_file.c_str(), e.what());
                 return EXIT_FAILURE;
+            }
+
+            // Load the subnet lockdown rules
+            if (g_config_manager.is_using_subnet_lockdown()) {
+                try {
+                    ruleset.load_subnet_lockdown(subnet_lockdown_file);
+                }
+                catch (std::exception &e) {
+                    LOG_ERR("FATAL: Error loading %s: %s", subnet_lockdown_file.c_str(), e.what());
+                    return EXIT_FAILURE;
+                }
             }
         }
 
-        // Load the custom block page rules
-        if (g_config_manager.is_using_custom_block_pages()) {
-            try {
-                ruleset.load_custom_block_pages(custom_block_pages_file);
+        if (first || s_sig_usr1) {
+            // Load the traffic quota database
+            if (g_config_manager.is_using_traffic_quotas()) {
+                try {
+                    ruleset.load_traffic_quotas(traffic_quota_db_file);
+                }
+                catch (std::exception &e) {
+                    LOG_ERR("FATAL: Error loading %s: %s", traffic_quota_db_file.c_str(), e.what());
+                    return EXIT_FAILURE;
+                }
             }
-            catch (std::exception &e) {
-                LOG_ERR("FATAL: Error loading %s: %s", custom_block_pages_file.c_str(), e.what());
-                return EXIT_FAILURE;
+
+            // Load the time quota database
+            if (g_config_manager.is_using_time_quotas()) {
+                try {
+                    ruleset.load_time_quotas(time_quota_db_file);
+                }
+                catch (std::exception &e) {
+                    LOG_ERR("FATAL: Error loading %s: %s", time_quota_db_file.c_str(), e.what());
+                    return EXIT_FAILURE;
+                }
             }
         }
 
-        // Reset the SIGHUP flag or set up the signal handler
-        if (s_sig_hup)
+        if (first || s_sig_hup) {
+            // Load the custom block page rules
+            if (g_config_manager.is_using_custom_block_pages()) {
+                try {
+                    ruleset.load_custom_block_pages(custom_block_pages_file);
+                }
+                catch (std::exception &e) {
+                    LOG_ERR("FATAL: Error loading %s: %s", custom_block_pages_file.c_str(), e.what());
+                    return EXIT_FAILURE;
+                }
+            }
+        }
+
+        // Reset the SIGHUP flag or set up the signal handlers
+        if (s_sig_hup) {
             s_sig_hup = false;
-        else
+        }
+        else if (s_sig_usr1) {
+            s_sig_usr1 = false;
+        }
+        else {
             signal(SIGHUP, sighup_handler);
+            signal(SIGUSR1, sigusr1_handler);
+            first = false;
+        }
 
         // Process a line fetched from the standard input or one that we saved
         // the last time we fetched a line but had to reconfigure
         g_access_logger.set_filename(log_file);
         while (!line.empty() || std::getline(std::cin, line)) {
-            if (s_sig_hup)
+            if (s_sig_hup || s_sig_usr1)
                 break;
             try {
                 processed_access pa(line);
@@ -225,7 +249,7 @@ int main(int argc, char **argv)
                 return EXIT_FAILURE;
             }
         }
-    } while (s_sig_hup);
+    } while (s_sig_hup || s_sig_usr1);
 
     return EXIT_SUCCESS;
 }
