@@ -11,6 +11,9 @@ void quota_manager::load(const std::string &filename)
     if (f.fail())
         throw std::runtime_error("Failed to open quota database file for reading (make sure it's accessible)");
 
+    user_usage_.clear();
+    ip_usage_.clear();
+
     f.exceptions(std::ifstream::badbit);
     std::string line;
     while (std::getline(f, line)) {
