@@ -1,3 +1,4 @@
+#include <boost/scoped_ptr.hpp>
 #include <cstdlib>
 #include <iostream>
 #include <signal.h>
@@ -132,6 +133,7 @@ int main(int argc, char **argv)
         return EXIT_SUCCESS;
     }
 
+    boost::scoped_ptr<content_ruleset> ruleset;
     bool first = true;
     std::string line;
     do {
@@ -142,7 +144,6 @@ int main(int argc, char **argv)
                 LOG_INFO("Received SIGUSR1, reloading quota databases");
         }
 
-        content_ruleset ruleset;
         if (first || s_sig_hup) {
             // Parse the config file
             try {
@@ -154,8 +155,9 @@ int main(int argc, char **argv)
             }
 
             // Parse the rules file
+            ruleset.reset(new content_ruleset);
             try {
-                ruleset.load(rules_file);
+                ruleset->load(rules_file);
             }
             catch (std::exception &e) {
                 LOG_ERR("FATAL: Error loading %s: %s", rules_file.c_str(), e.what());
@@ -164,7 +166,7 @@ int main(int argc, char **argv)
 
             // Load the groups
             try {
-                ruleset.load_groups(groups_file);
+                ruleset->load_groups(groups_file);
             }
             catch (std::exception &e) {
                 LOG_ERR("FATAL: Error loading %s: %s", groups_file.c_str(), e.what());
@@ -174,44 +176,18 @@ int main(int argc, char **argv)
             // Load the subnet lockdown rules
             if (g_config_manager.is_using_subnet_lockdown()) {
                 try {
-                    ruleset.load_subnet_lockdown(subnet_lockdown_file);
+                    ruleset->load_subnet_lockdown(subnet_lockdown_file);
                 }
                 catch (std::exception &e) {
                     LOG_ERR("FATAL: Error loading %s: %s", subnet_lockdown_file.c_str(), e.what());
                     return EXIT_FAILURE;
                 }
             }
-        }
 
-        if (first || s_sig_usr1) {
-            // Load the traffic quota database
-            if (g_config_manager.is_using_traffic_quotas()) {
-                try {
-                    ruleset.load_traffic_quotas(traffic_quota_db_file);
-                }
-                catch (std::exception &e) {
-                    LOG_ERR("FATAL: Error loading %s: %s", traffic_quota_db_file.c_str(), e.what());
-                    return EXIT_FAILURE;
-                }
-            }
-
-            // Load the time quota database
-            if (g_config_manager.is_using_time_quotas()) {
-                try {
-                    ruleset.load_time_quotas(time_quota_db_file);
-                }
-                catch (std::exception &e) {
-                    LOG_ERR("FATAL: Error loading %s: %s", time_quota_db_file.c_str(), e.what());
-                    return EXIT_FAILURE;
-                }
-            }
-        }
-
-        if (first || s_sig_hup) {
             // Load the custom block page rules
             if (g_config_manager.is_using_custom_block_pages()) {
                 try {
-                    ruleset.load_custom_block_pages(custom_block_pages_file);
+                    ruleset->load_custom_block_pages(custom_block_pages_file);
                 }
                 catch (std::exception &e) {
                     LOG_ERR("FATAL: Error loading %s: %s", custom_block_pages_file.c_str(), e.what());
@@ -220,14 +196,36 @@ int main(int argc, char **argv)
             }
         }
 
+        // Load the traffic quota database
+        if (g_config_manager.is_using_traffic_quotas()) {
+            try {
+                ruleset->load_traffic_quotas(traffic_quota_db_file);
+            }
+            catch (std::exception &e) {
+                LOG_ERR("FATAL: Error loading %s: %s", traffic_quota_db_file.c_str(), e.what());
+                return EXIT_FAILURE;
+            }
+        }
+
+        // Load the time quota database
+        if (g_config_manager.is_using_time_quotas()) {
+            try {
+                ruleset->load_time_quotas(time_quota_db_file);
+            }
+            catch (std::exception &e) {
+                LOG_ERR("FATAL: Error loading %s: %s", time_quota_db_file.c_str(), e.what());
+                return EXIT_FAILURE;
+            }
+        }
+
         // Reset the SIGHUP flag or set up the signal handlers
         if (s_sig_hup) {
             s_sig_hup = false;
         }
-        else if (s_sig_usr1) {
+        if (s_sig_usr1) {
             s_sig_usr1 = false;
         }
-        else {
+        if (first) {
             signal(SIGHUP, sighup_handler);
             signal(SIGUSR1, sigusr1_handler);
             first = false;
@@ -241,7 +239,7 @@ int main(int argc, char **argv)
                 break;
             try {
                 processed_access pa(line);
-                ruleset.evaluate(pa);
+                ruleset->evaluate(pa);
                 line.clear();
             }
             catch (std::exception &e) {
