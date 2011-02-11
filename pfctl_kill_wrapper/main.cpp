@@ -10,5 +10,6 @@ int main(int argc, char **argv)
         std::cerr << "Usage: kill_states <ip>\n";
         return EXIT_FAILURE;
     }
+    sleep(5);
     execl(PFCTL_PATH, PFCTL_PATH, "-k", argv[1], NULL);
 }
