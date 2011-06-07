@@ -18,6 +18,8 @@ class interface_categories
         void configure(cfg_t *rule);
 
         const cat_array_t &get_cats() const { return cats_; }
+        const cat_array_t &get_content_cats() const { return content_cats_; }
+        const cat_array_t &get_local_cats() const { return local_cats_; }
 
         bool intersects(const uint8_t *bitset, size_t bitset_len, query_result &qr) const;
 
@@ -33,7 +35,7 @@ class interface_categories
         static const int CATEGORY_ALL_ALLOWED = 62;
         static const int CATEGORY_ALL_BLOCKED = 63;
 
-        mutable cat_array_t cats_;
+        mutable cat_array_t cats_, content_cats_, local_cats_;
         bool all_allowed_, all_blocked_;
         bool whitelist_set_, blacklist_set_;
 };

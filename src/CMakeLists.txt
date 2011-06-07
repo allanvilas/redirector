@@ -88,6 +88,7 @@ set(redirector_SOURCES
     groups_manager.cpp
     interface_categories.cpp
     interface_client.cpp
+    interface_connector.cpp
     logger.cpp
     main.cpp
     quota_manager.cpp
@@ -114,9 +115,12 @@ set(redirector_HEADERS
     groups_manager.hpp
     interface_categories.hpp
     interface_client.hpp
+    interface_connector.hpp
     logger.hpp
     processed_access.hpp
     quota_manager.hpp
+    stream_connector.hpp
+    stream_interface_connector.hpp
     subnet.hpp
     subnet_lockdown_manager.hpp
     tokenizer.hpp

@@ -8,6 +8,8 @@
 void interface_categories::configure(cfg_t *rule)
 {
     cats_.assign(0);
+    content_cats_.assign(0);
+    local_cats_.assign(0);
 
     for (size_t i = 0; i < cfg_size(rule, "blocked_categories"); ++i) {
         int cat = cfg_getnint(rule, "blocked_categories", i);
@@ -16,6 +18,7 @@ void interface_categories::configure(cfg_t *rule)
                 || cat == CATEGORY_ALL_ALLOWED || cat == CATEGORY_ALL_BLOCKED)
             throw std::runtime_error("Bad category number");
         cats_[cat / 8] |= 1 << (cat % 8);
+        content_cats_[cat / 8] |= 1 << (cat % 8);
     }
 
     all_allowed_ = cfg_getbool(rule, "all_allowed");
@@ -23,10 +26,14 @@ void interface_categories::configure(cfg_t *rule)
     whitelist_set_ = cfg_getbool(rule, "apply_whitelist");
     blacklist_set_ = cfg_getbool(rule, "apply_blacklist");
 
-    if (whitelist_set_)
+    if (whitelist_set_) {
         cats_[CATEGORY_WHITELIST / 8] |= 1 << (CATEGORY_WHITELIST % 8);
-    if (blacklist_set_)
+        local_cats_[CATEGORY_WHITELIST / 8] |= 1 << (CATEGORY_WHITELIST % 8);
+    }
+    if (blacklist_set_) {
         cats_[CATEGORY_BLACKLIST / 8] |= 1 << (CATEGORY_BLACKLIST % 8);
+        local_cats_[CATEGORY_BLACKLIST / 8] |= 1 << (CATEGORY_BLACKLIST % 8);
+    }
 }
 
 bool interface_categories::intersects(const uint8_t *bitset, size_t bitset_len, query_result &qr) const

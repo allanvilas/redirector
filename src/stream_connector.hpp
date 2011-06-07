@@ -9,17 +9,17 @@
 #include <cassert>
 
 template<typename protocol_type, size_t buffer_size, int timeout_secs>
-class stream_client_base
+class stream_connector_base
 {
     public:
-        stream_client_base()
+        stream_connector_base()
             : m_socket(m_io_service),
               m_timer(m_io_service),
               m_connected(false)
         {
         }
 
-        virtual ~stream_client_base()
+        virtual ~stream_connector_base()
         {
             if (is_connected())
                 disconnect();
@@ -30,7 +30,7 @@ class stream_client_base
             assert(!is_connected());
 
             boost::optional<boost::system::error_code> opt_ec;
-            m_socket.async_connect(endpoint(), boost::bind(&stream_client_base::set_ec, this,
+            m_socket.async_connect(endpoint(), boost::bind(&stream_connector_base::set_ec, this,
                         boost::ref(opt_ec), boost::asio::placeholders::error));
 
             run_io(opt_ec);
@@ -67,7 +67,7 @@ class stream_client_base
 
             boost::optional<boost::system::error_code> opt_ec = boost::none;
             boost::asio::async_read(m_socket, boost::asio::buffer(&s, sizeof(s)),
-                    boost::bind(&stream_client_base::set_ec, this, boost::ref(opt_ec),
+                    boost::bind(&stream_connector_base::set_ec, this, boost::ref(opt_ec),
                         boost::asio::placeholders::error));
 
             run_io(opt_ec);
@@ -80,7 +80,7 @@ class stream_client_base
 
             boost::optional<boost::system::error_code> opt_ec = boost::none;
             boost::asio::async_read(m_socket, boost::asio::buffer(&m_buffer[0], bytes),
-                    boost::bind(&stream_client_base::set_ec, this, boost::ref(opt_ec),
+                    boost::bind(&stream_connector_base::set_ec, this, boost::ref(opt_ec),
                         boost::asio::placeholders::error));
 
             run_io(opt_ec);
@@ -93,7 +93,7 @@ class stream_client_base
 
             boost::optional<boost::system::error_code> opt_ec = boost::none;
             boost::asio::async_write(m_socket, boost::asio::buffer(&m_buffer[0], bytes),
-                    boost::bind(&stream_client_base::set_ec, this, boost::ref(opt_ec),
+                    boost::bind(&stream_connector_base::set_ec, this, boost::ref(opt_ec),
                         boost::asio::placeholders::error));
 
             run_io(opt_ec);
@@ -123,7 +123,7 @@ class stream_client_base
         {
             m_timer_ec = boost::none;
             m_timer.expires_from_now(boost::posix_time::seconds(timeout_secs));
-            m_timer.async_wait(boost::bind(&stream_client_base::set_ec, this,
+            m_timer.async_wait(boost::bind(&stream_connector_base::set_ec, this,
                         boost::ref(m_timer_ec), boost::asio::placeholders::error));
 
             m_io_service.reset();
@@ -145,18 +145,18 @@ class stream_client_base
 };
 
 template<typename protocol_type, size_t buffer_size, int timeout_secs>
-class stream_client : public stream_client_base<protocol_type, buffer_size, timeout_secs>
+class stream_connector : public stream_connector_base<protocol_type, buffer_size, timeout_secs>
 {
 };
 
 template<size_t buffer_size, int timeout_secs>
-class stream_client<boost::asio::ip::tcp, buffer_size, timeout_secs>
-    : public stream_client_base<boost::asio::ip::tcp, buffer_size, timeout_secs>
+class stream_connector<boost::asio::ip::tcp, buffer_size, timeout_secs>
+    : public stream_connector_base<boost::asio::ip::tcp, buffer_size, timeout_secs>
 {
 private:
     void close_socket(bool gracefully)
     {
-        boost::asio::ip::tcp::socket &s = stream_client_base<
+        boost::asio::ip::tcp::socket &s = stream_connector_base<
             boost::asio::ip::tcp, buffer_size, timeout_secs>::m_socket;
         if (s.is_open()) {
             if (gracefully) {

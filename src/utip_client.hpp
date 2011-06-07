@@ -6,10 +6,10 @@
 #include "config.hpp"
 #include "config_manager.hpp"
 #include "processed_access.hpp"
-#include "stream_client.hpp"
+#include "stream_connector.hpp"
 
 class utip_client
-    : private stream_client<boost::asio::local::stream_protocol, UTIP_BUFFER_LEN, UTIP_TIMEOUT_SECS>
+    : private stream_connector<boost::asio::local::stream_protocol, UTIP_BUFFER_LEN, UTIP_TIMEOUT_SECS>
 {
     public:
         utip_client();

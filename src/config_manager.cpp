@@ -21,10 +21,21 @@ void config_manager::load(const std::string &filename)
     if (interface_address.empty())
         interface_address = "127.0.0.1";
 #ifdef INTERFACE_USING_LOCAL_SOCKET
-    interface_endpoint_.path(interface_address);
+    local_interface_endpoint_.path(interface_address);
 #else
-    parse_address(interface_address, interface_endpoint_, INTERFACE_PORT);
+    parse_address(interface_address, local_interface_endpoint_, INTERFACE_PORT);
 #endif
+
+    // REMOTESERVERNAME
+    interface_address.erase();
+    cr.get<std::string>(interface_address, "remoteservername");
+    if (interface_address.empty()) {
+        using_remote_interface_ = false;
+    }
+    else {
+        parse_address(interface_address, remote_interface_endpoint_, INTERFACE_PORT);
+        using_remote_interface_ = true;
+    }
 
     // DCAGENT
     std::string utip_address;
