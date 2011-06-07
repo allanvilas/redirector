@@ -14,6 +14,15 @@
 ServerName /path/to/interface.socket
 
 ;
+; RemoteServerName: IP address and optionally port of a remote interface
+; server. If set, the local interface server will only be used for searching
+; the local lists (whitelist, blacklist and custom lists), and this server
+; will be used for searching the content lists. If not specified, the local
+; server will be used for searches on both content and local lists.
+;
+RemoteServerName 10.0.0.3:43986
+
+;
 ; DCAgent: IP address and optionally port of the UTIP server. Can also be set
 ; to "none" to disable UTIP integration. Defaults to "none". If a port isn't
 ; specified, the default UTIP query port is used (8848).
