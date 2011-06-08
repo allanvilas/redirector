@@ -234,7 +234,13 @@ void content_ruleset::evaluate(processed_access &pa)
 
     // Get the interface response
     query_result qr;
-    interface_.check(pa.get_url(), *rule, qr);
+    try {
+        interface_.check(pa.get_url(), *rule, qr);
+    }
+    catch (std::exception &e) {
+        LOG_ERR("Interface check failed: %s", e.what());
+        qr.configure(query_result::ERROR_COMMUNICATION);
+    }
 
     // Parse it and send our response
     switch (qr.result()) {

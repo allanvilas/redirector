@@ -3,16 +3,15 @@
 #include <cstring>
 #include <string>
 
-#include "config.hpp"
 #include "config_manager.hpp"
 #include "logger.hpp"
-#include "processed_access.hpp"
 #include "utip_client.hpp"
 #include "utip_headers.hpp"
 #include "utip.pb.h"
 
 utip_client::utip_client()
 {
+    m_endpoint.path(g_config_manager.get_utip_addr());
     boost::system::error_code ec;
     connect(ec);
     if (ec)

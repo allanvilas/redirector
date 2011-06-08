@@ -1,9 +1,9 @@
 #ifndef CONFIG_MANAGER_HPP
 #define CONFIG_MANAGER_HPP
 
-#include <boost/asio.hpp>
 #include <boost/noncopyable.hpp>
 #include <list>
+#include <stdint.h>
 #include <string>
 
 #include "config.hpp"
@@ -11,21 +11,16 @@
 class config_manager : private boost::noncopyable
 {
     public:
-#ifdef INTERFACE_USING_LOCAL_SOCKET
-        typedef boost::asio::local::stream_protocol local_interface_protocol_type;
-#else
-        typedef boost::asio::ip::tcp local_interface_protocol_type;
-#endif
-        typedef boost::asio::ip::tcp remote_interface_protocol_type;
-        typedef boost::asio::local::stream_protocol utip_protocol_type;
-
         void load(const std::string &filename);
 
-        const local_interface_protocol_type::endpoint &get_local_interface_endpoint() const
-            { return local_interface_endpoint_; }
-        const remote_interface_protocol_type::endpoint &get_remote_interface_endpoint() const
-            { return remote_interface_endpoint_; }
-        const utip_protocol_type::endpoint &get_utip_endpoint() const { return utip_endpoint_; }
+        const std::string &get_local_iface_addr() const { return local_iface_addr_; }
+        const std::string &get_remote_iface_addr() const { return remote_iface_addr_; }
+        const std::string &get_utip_addr() const { return utip_addr_; }
+
+#ifndef INTERFACE_USING_LOCAL_SOCKET
+        uint16_t get_local_iface_port() const { return local_iface_port_; }
+#endif
+        uint16_t get_remote_iface_port() const { return remote_iface_port_; }
 
         const std::string &get_block_page() const { return block_page_; }
         const std::string &get_license_page() const { return license_page_; }
@@ -36,23 +31,25 @@ class config_manager : private boost::noncopyable
         bool is_using_custom_block_pages() const { return using_custom_block_pages_; }
         bool is_using_traffic_quotas() const { return using_traffic_quotas_; }
         bool is_using_time_quotas() const { return using_time_quotas_; }
-        bool is_using_remote_interface() const { return using_remote_interface_; }
+        bool is_using_remote_iface() const { return using_remote_iface_; }
 
         const std::list<std::string> &get_skipped_prefixes() const { return skipped_prefixes_; }
 
     private:
-        local_interface_protocol_type::endpoint local_interface_endpoint_;
-        remote_interface_protocol_type::endpoint remote_interface_endpoint_;
-        utip_protocol_type::endpoint utip_endpoint_;
+        void parse_address(std::string &address, uint16_t &port_out, uint16_t default_port);
 
-        bool using_utip_, using_subnet_lockdown_, using_custom_block_pages_;
-        bool using_traffic_quotas_, using_time_quotas_, using_remote_interface_;
+        bool using_remote_iface_, using_utip_;
+        bool using_subnet_lockdown_, using_custom_block_pages_;
+        bool using_traffic_quotas_, using_time_quotas_;
+
+        std::string local_iface_addr_, remote_iface_addr_, utip_addr_;
+#ifndef INTERFACE_USING_LOCAL_SOCKET
+        uint16_t local_iface_port_;
+#endif
+        uint16_t remote_iface_port_;
+
         std::string block_page_, license_page_, error_page_;
         std::list<std::string> skipped_prefixes_;
-
-        void parse_address(std::string &address,
-                boost::asio::ip::tcp::endpoint &endpoint,
-                unsigned short default_port);
 };
 
 extern config_manager g_config_manager;

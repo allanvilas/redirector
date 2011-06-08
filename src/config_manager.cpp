@@ -1,8 +1,6 @@
 #include <boost/lexical_cast.hpp>
 #include <stdexcept>
-#include <string>
 
-#include "config.hpp"
 #include "config_manager.hpp"
 #include "config_reader.hpp"
 #include "logger.hpp"
@@ -16,37 +14,33 @@ void config_manager::load(const std::string &filename)
     cr.load(filename);
 
     // SERVERNAME
-    std::string interface_address;
-    cr.get<std::string>(interface_address, "servername");
-    if (interface_address.empty())
-        interface_address = "127.0.0.1";
+    cr.get<std::string>(local_iface_addr_, "servername");
 #ifdef INTERFACE_USING_LOCAL_SOCKET
-    local_interface_endpoint_.path(interface_address);
+    if (local_iface_addr_.empty())
+        throw std::runtime_error("The local interface socket was not defined");
 #else
-    parse_address(interface_address, local_interface_endpoint_, INTERFACE_PORT);
+    if (local_iface_addr_.empty()) {
+        local_iface_addr_ = "127.0.0.1";
+        local_iface_port_ = INTERFACE_PORT;
+    }
+    else {
+        parse_address(local_iface_addr_, local_iface_port_, INTERFACE_PORT);
+    }
 #endif
 
     // REMOTESERVERNAME
-    interface_address.erase();
-    cr.get<std::string>(interface_address, "remoteservername");
-    if (interface_address.empty()) {
-        using_remote_interface_ = false;
+    cr.get<std::string>(remote_iface_addr_, "remoteservername");
+    if (remote_iface_addr_.empty()) {
+        using_remote_iface_ = false;
     }
     else {
-        parse_address(interface_address, remote_interface_endpoint_, INTERFACE_PORT);
-        using_remote_interface_ = true;
+        parse_address(remote_iface_addr_, remote_iface_port_, INTERFACE_PORT);
+        using_remote_iface_ = true;
     }
 
     // DCAGENT
-    std::string utip_address;
-    cr.get<std::string>(utip_address, "dcagent");
-    if (utip_address.empty() || utip_address == "none") {
-        using_utip_ = false;
-    }
-    else {
-        using_utip_ = true;
-        utip_endpoint_.path(utip_address);
-    }
+    cr.get<std::string>(utip_addr_, "dcagent");
+    using_utip_ == !utip_addr_.empty() && utip_addr_ != "none";
 
     // SUBNETLOCKDOWN
     if (!cr.get<bool>(using_subnet_lockdown_, "subnetlockdown"))
@@ -89,19 +83,14 @@ void config_manager::load(const std::string &filename)
     tokenizer::tokenize(prefixes, skipped_prefixes_);
 }
 
-void config_manager::parse_address(std::string &address,
-        boost::asio::ip::tcp::endpoint &endpoint,
-        unsigned short default_port)
+void config_manager::parse_address(std::string &address, uint16_t &port_out, uint16_t default_port)
 {
     std::string::size_type colon = address.find(':');
     if (colon == std::string::npos || colon == address.size() - 1) {
-        endpoint.address(boost::asio::ip::address_v4::from_string(address));
-        endpoint.port(default_port);
+        port_out = default_port;
     }
     else {
-        endpoint.address(boost::asio::ip::address_v4::from_string(
-                    address.substr(0, colon)));
-        endpoint.port(boost::lexical_cast<unsigned short>(
-                    address.substr(colon + 1)));
+        port_out = boost::lexical_cast<uint16_t>(address.substr(0, colon));
+        address = address.substr(colon + 1);
     }
 }

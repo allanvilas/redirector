@@ -4,7 +4,6 @@
 #include <boost/asio.hpp>
 
 #include "config.hpp"
-#include "config_manager.hpp"
 #include "processed_access.hpp"
 #include "stream_connector.hpp"
 
@@ -19,8 +18,10 @@ class utip_client
     private:
         const boost::asio::local::stream_protocol::endpoint &endpoint() const
         {
-            return g_config_manager.get_utip_endpoint();
+            return m_endpoint;
         }
+
+        boost::asio::local::stream_protocol::endpoint m_endpoint;
 };
 
 #endif
