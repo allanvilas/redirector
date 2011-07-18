@@ -38,6 +38,27 @@ inline processed_access::processed_access(const std::string &line)
     std::string::size_type space = line.find(' ');
     url_ = line.substr(0, space);
 
+    // Look for the URL scheme, assume "https" if not specified
+    // in order to handle how Squid treats CONNECT requests
+    std::string::size_type scheme = url_.find("://");
+    std::string::size_type first_slash = url_.find('/');
+    if (scheme == std::string::npos || first_slash == std::string::npos
+            || first_slash != scheme + 1) {
+        url_ = "https://" + url_;
+        if (url_.size() > 12) {
+            std::string::size_type colon = url_.find(":443");
+            if (colon != std::string::npos) {
+                std::string::size_type next_slash = url_.find('/', 8);
+                if (next_slash == std::string::npos || next_slash == colon + 4) {
+                    std::string new_url = url_.substr(0, colon);
+                    if (next_slash != std::string::npos)
+                        new_url += url_.substr(colon + 4);
+                    url_ = new_url;
+                }
+            }
+        }
+    }
+
     // Make sure the URL contains a valid path and strip the
     // period from the end of the domain if there's one
     if (url_.size() > 9) {
