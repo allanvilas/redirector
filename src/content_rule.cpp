@@ -80,7 +80,7 @@ void content_rule::parse_time_specs(cfg_t *rule)
         start = (start / 100) * 60 + start % 100;
         end = (end / 100) * 60 + end % 100;
 
-        if (day > 6 || start > 1439 || end > 1440 || start > end)
+        if (day > 6 || end > 1439 || start > end)
             throw std::runtime_error("Invalid activation period");
 
         for (unsigned int i = start; i < end; ++i)
