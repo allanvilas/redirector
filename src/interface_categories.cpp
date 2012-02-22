@@ -47,7 +47,7 @@ bool interface_categories::intersects(const uint8_t *bitset, size_t bitset_len, 
     for (size_t byte = 0; byte < NUM_CATEGORIES / 8 && byte < bitset_len; ++byte) {
         for (int bit = 0x01; bit != 0x100; bit <<= 1) {
             if ((cats_[byte] & bit) && (bitset[byte] & bit)
-                    && list_idx + 1 != (size_t)CATEGORY_WHITELIST && list_idx + 1 != (size_t)CATEGORY_BLACKLIST) {
+                    && list_idx != (size_t)CATEGORY_WHITELIST && list_idx != (size_t)CATEGORY_BLACKLIST) {
                 qr.configure_index(query_result::BLOCKED_MATCH, list_idx);
                 blocked = true;
             }
