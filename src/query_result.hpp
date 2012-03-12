@@ -3,6 +3,8 @@
 
 #include <list>
 
+#include "config.hpp"
+
 class query_result
 {
     public:
@@ -52,6 +54,13 @@ class query_result
         {
             return m_result;
         }
+
+#ifdef LOG_NO_MATCH_CATEGORIES
+        void set_matched_indices(const std::list<size_t> indices)
+        {
+            m_matched_indices = indices;
+        }
+#endif
 
         const std::list<size_t> &matched_indices() const
         {

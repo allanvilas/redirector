@@ -28,10 +28,18 @@ void interface_connector::check(const std::string &url, const content_rule &rule
         default:
             assert(false);
         case TASK_CHECK_ALL:
+#ifdef LOG_NO_MATCH_CATEGORIES
+            memcpy(&payload[payload_idx + 2], &rule.get_base_cats().get_all_cats()[0], num_base_bytes);
+#else
             memcpy(&payload[payload_idx + 2], &rule.get_base_cats().get_cats()[0], num_base_bytes);
+#endif
             break;
         case TASK_CHECK_CONTENT_LISTS:
+#ifdef LOG_NO_MATCH_CATEGORIES
+            memcpy(&payload[payload_idx + 2], &rule.get_base_cats().get_all_content_cats()[0], num_base_bytes);
+#else
             memcpy(&payload[payload_idx + 2], &rule.get_base_cats().get_content_cats()[0], num_base_bytes);
+#endif
             break;
         case TASK_CHECK_LOCAL_LISTS:
             memcpy(&payload[payload_idx + 2], &rule.get_base_cats().get_local_cats()[0], num_base_bytes);

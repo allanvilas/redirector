@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <string>
 
+#include "config.hpp"
 #include "query_result.hpp"
 
 class interface_categories
@@ -20,6 +21,11 @@ class interface_categories
         const cat_array_t &get_cats() const { return cats_; }
         const cat_array_t &get_content_cats() const { return content_cats_; }
         const cat_array_t &get_local_cats() const { return local_cats_; }
+
+#ifdef LOG_NO_MATCH_CATEGORIES
+        const cat_array_t &get_all_cats() const { return all_cats_; }
+        const cat_array_t &get_all_content_cats() const { return all_content_cats_; }
+#endif
 
         bool intersects(const uint8_t *bitset, size_t bitset_len, query_result &qr) const;
 
@@ -36,6 +42,11 @@ class interface_categories
         static const int CATEGORY_ALL_BLOCKED = 63;
 
         mutable cat_array_t cats_, content_cats_, local_cats_;
+
+#ifdef LOG_NO_MATCH_CATEGORIES
+        cat_array_t all_cats_, all_content_cats_;
+#endif
+
         bool all_allowed_, all_blocked_;
         bool whitelist_set_, blacklist_set_;
 };
