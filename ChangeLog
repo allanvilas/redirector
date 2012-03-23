@@ -1,3 +1,8 @@
+1.1.1
+=====
+
+* Default apply_whitelist/blacklist to false.
+
 1.1.0
 =====
 
