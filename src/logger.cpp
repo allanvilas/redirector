@@ -1,8 +1,11 @@
-#include <boost/thread/lock_guard.hpp>
 #include <cstdarg>
 #include <syslog.h>
 
 #include "config.hpp"
+
+#ifdef HAVE_BOOST_THREAD_LOCK_GUARD_HPP
+# include <boost/thread/lock_guard.hpp>
+#endif
 
 #define __FROM_LOGGER_CPP__
 #include "logger.hpp"

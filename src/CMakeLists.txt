@@ -1,5 +1,6 @@
 include(CheckFunctionExists)
 include(CheckIncludeFile)
+include(CheckIncludeFileCXX)
 include(CheckLibraryExists)
 
 if(CMAKE_COMPILER_IS_GNUCXX)
@@ -13,6 +14,9 @@ endif(CMAKE_COMPILER_IS_GNUCXX)
 
 set(Boost_USE_STATIC_LIBS ON)
 find_package(Boost 1.42.0 COMPONENTS system thread REQUIRED)
+
+include_directories(${Boost_INCLUDE_DIRS})
+CHECK_INCLUDE_FILE_CXX(boost/thread/lock_guard.hpp HAVE_BOOST_THREAD_LOCK_GUARD_HPP)
 
 CHECK_INCLUDE_FILE(getopt.h HAVE_GETOPT_H)
 CHECK_FUNCTION_EXISTS(getopt HAVE_GETOPT)

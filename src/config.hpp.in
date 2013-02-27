@@ -2,6 +2,7 @@
 #define CONFIG_HPP
 
 #cmakedefine HAVE_GETOPT_H
+#cmakedefine HAVE_BOOST_THREAD_LOCK_GUARD_HPP
 
 #cmakedefine INTERFACE_USING_LOCAL_SOCKET
 #cmakedefine LOG_NO_MATCH_CATEGORIES
