@@ -26,10 +26,13 @@ if(LIBPTHREAD_EXISTS)
 endif(LIBPTHREAD_EXISTS)
 
 find_package(PkgConfig)
-pkg_check_modules(Confuse libconfuse)
-pkg_check_modules(Protobuf protobuf)
+pkg_check_modules(Confuse REQUIRED libconfuse)
+pkg_check_modules(Protobuf REQUIRED protobuf)
 
 find_program(PROTOC_EXECUTABLE NAMES protoc PATHS /usr/bin /usr/local/bin DOC "Protobuf compiler executable")
+if(NOT PROTOC_EXECUTABLE)
+    message(FATAL_ERROR "Failed to locate the protoc compiler")
+endif(NOT PROTOC_EXECUTABLE)
 mark_as_advanced(PROTOC_EXECUTABLE)
 
 set(PROTOBUF_FILES utip.proto)
