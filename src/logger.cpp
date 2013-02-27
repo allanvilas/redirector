@@ -1,3 +1,4 @@
+#include <boost/thread/lock_guard.hpp>
 #include <cstdarg>
 #include <syslog.h>
 
