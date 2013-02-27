@@ -137,6 +137,7 @@ inline void content_ruleset::send_block_page(const processed_access &pa, const q
     // Add the arguments
     page += "?blocked_url=" + pa.get_url();
     page += "&reason=" + boost::lexical_cast<std::string>(qr.result());
+    page += "&user=" + pa.get_src_user();
 
     // Add the matched indices
     page += "&match=";
