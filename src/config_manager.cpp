@@ -40,7 +40,7 @@ void config_manager::load(const std::string &filename)
 
     // DCAGENT
     cr.get<std::string>(utip_addr_, "dcagent");
-    using_utip_ == !utip_addr_.empty() && utip_addr_ != "none";
+    using_utip_ = !utip_addr_.empty() && utip_addr_ != "none";
 
     // SUBNETLOCKDOWN
     if (!cr.get<bool>(using_subnet_lockdown_, "subnetlockdown"))
