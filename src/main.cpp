@@ -11,9 +11,9 @@
 # include <getopt.h>
 #endif
 
-#include "access_logger.hpp"
 #include "config_manager.hpp"
 #include "content_ruleset.hpp"
+#include "file_access_logger.hpp"
 #include "logger.hpp"
 #include "processed_access.hpp"
 
@@ -231,9 +231,14 @@ int main(int argc, char **argv)
             first = false;
         }
 
+        // Configure the logger
+        // TODO: Support different loggers
+        file_access_logger *logger = new file_access_logger();
+        logger->set_filename(log_file);
+        g_access_logger = logger;
+
         // Process a line fetched from the standard input or one that we saved
         // the last time we fetched a line but had to reconfigure
-        g_access_logger.set_filename(log_file);
         while (!line.empty() || std::getline(std::cin, line)) {
             if (s_sig_hup || s_sig_usr1)
                 break;

@@ -10,17 +10,12 @@
 class access_logger : private boost::noncopyable
 {
     public:
-        void set_filename(const std::string &filename)
-        {
-            m_filename = filename;
-        }
-
         void log(const processed_access &pa, const query_result &qr);
 
     private:
-        std::string m_filename;
+        virtual void log_string(const std::string &str) = 0;
 };
 
-extern access_logger g_access_logger;
+extern access_logger *g_access_logger;
 
 #endif

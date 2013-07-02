@@ -91,6 +91,7 @@ set(redirector_SOURCES
     confuse_wrappers.hpp
     content_rule.cpp
     content_ruleset.cpp
+    file_access_logger.cpp
     groups_manager.cpp
     interface_categories.cpp
     interface_client.cpp
@@ -118,6 +119,7 @@ set(redirector_HEADERS
     content_rule.hpp
     content_rule_condition.hpp
     content_ruleset.hpp
+    file_access_logger.hpp
     groups_manager.hpp
     interface_categories.hpp
     interface_client.hpp

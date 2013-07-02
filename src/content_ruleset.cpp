@@ -193,7 +193,7 @@ void content_ruleset::evaluate(processed_access &pa)
         groups_.resolve(pa);
         if (g_config_manager.is_using_subnet_lockdown() && subnet_lockdown_.is_blocked(pa)) {
             query_result qr(query_result::BLOCKED_SUBNET_LOCKDOWN);
-            g_access_logger.log(pa, qr);
+            g_access_logger->log(pa, qr);
             send_block_page(pa, qr);
             return;
         }
@@ -203,7 +203,7 @@ void content_ruleset::evaluate(processed_access &pa)
     content_rule::fetch_reference_time();
     const content_rule *rule = find_rule(pa);
     if (!rule) {
-        g_access_logger.log(pa, query_result(query_result::ALLOWED_NO_RULE));
+        g_access_logger->log(pa, query_result(query_result::ALLOWED_NO_RULE));
         send_allowed();
         return;
     }
@@ -215,7 +215,7 @@ void content_ruleset::evaluate(processed_access &pa)
             if (!rule->quota_exceeded_command().empty())
                 run_quota_exceeded_command(rule->quota_exceeded_command(), pa);
             query_result qr(query_result::BLOCKED_TRAFFIC_QUOTA);
-            g_access_logger.log(pa, qr);
+            g_access_logger->log(pa, qr);
             send_block_page(pa, qr);
             return;
         }
@@ -228,7 +228,7 @@ void content_ruleset::evaluate(processed_access &pa)
             if (!rule->quota_exceeded_command().empty())
                 run_quota_exceeded_command(rule->quota_exceeded_command(), pa);
             query_result qr(query_result::BLOCKED_TIME_QUOTA);
-            g_access_logger.log(pa, qr);
+            g_access_logger->log(pa, qr);
             send_block_page(pa, qr);
             return;
         }
@@ -250,7 +250,7 @@ void content_ruleset::evaluate(processed_access &pa)
         case query_result::ALLOWED_WHITELIST:
         case query_result::ALLOWED_CUSTOM_LIST:
         case query_result::ALLOWED_ALL_ALLOWED:
-            g_access_logger.log(pa, qr);
+            g_access_logger->log(pa, qr);
             send_allowed();
             break;
 
@@ -258,7 +258,7 @@ void content_ruleset::evaluate(processed_access &pa)
         case query_result::BLOCKED_BLACKLIST:
         case query_result::BLOCKED_CUSTOM_LIST:
         case query_result::BLOCKED_ALL_BLOCKED:
-            g_access_logger.log(pa, qr);
+            g_access_logger->log(pa, qr);
             send_block_page(pa, qr);
             break;
 
