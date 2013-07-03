@@ -7,7 +7,6 @@
 # include <boost/thread/lock_guard.hpp>
 #endif
 
-#define __FROM_LOGGER_CPP__
 #include "logger.hpp"
 
 logger g_logger;
