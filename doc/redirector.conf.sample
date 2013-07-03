@@ -86,3 +86,31 @@ ErrorPage http://192.168.0.1/error.php
 ; a space.
 ;
 SkippedPrefixes http://192.168.0.1/ http://10.0.0.
+
+;
+; AccessLogger: Type of access logger to be instantiated. If "file", an access
+; logger that writes to files will be instantiated. If set to "syslog", access
+; logs will be sent to syslog. If not specified, defaults to "file".
+;
+AccessLogger file
+
+;
+; AccessLoggerPath: Path to the access logger file. Only taken into account
+; when using a file-based access logger. The command line argument "-l"
+; overrides the value set in this configuration.
+;
+AccessLoggerPath /path/to/access.log
+
+;
+; AccessLoggerSyslogFacility: Facility to use when logging accesses using the
+; syslog access logger. Specify a facility name as seen in syslog(3). If not
+; specified, defaults to LOG_DAEMON.
+;
+AccessLoggerSyslogFacility LOG_DAEMON
+
+;
+; AccessLoggerSyslogPriority: Priority to use when logging accesses using the
+; syslog access logger. Specify a priority name as seen in syslog(3). If not
+; specified, defaults to LOG_INFO.
+;
+AccessLoggerSyslogPriority LOG_INFO
