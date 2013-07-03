@@ -1,3 +1,9 @@
+1.2.0
+=====
+
+* Support for logging accesses directly to syslog.
+* Minor bugfixes.
+
 1.1.4
 =====
 
