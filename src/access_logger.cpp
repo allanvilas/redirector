@@ -28,7 +28,7 @@ void access_logger::log(const processed_access &pa, const query_result &qr)
 
     oss << ' ' << pa.get_src_address().to_string() << ' '
       << (pa.get_src_user().empty() ? "-" : pa.get_src_user()) << ' '
-      << (pa.get_matched_group().empty() ? "-" : pa.get_matched_group()) << std::endl;
+      << (pa.get_matched_group().empty() ? "-" : pa.get_matched_group());
 
     log_string(oss.str());
 }
