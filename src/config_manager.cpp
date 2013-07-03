@@ -90,13 +90,13 @@ void config_manager::load(const std::string &filename)
     cr.get<std::string>(logger_str, "accesslogger");
     boost::to_lower(logger_str);
     if (logger_str == "syslog") {
-        access_logger_type_ = LoggerTypeSyslog;
+        access_logger_type_ = AccessLoggerTypeSyslog;
     }
     else {
         if (!logger_str.empty() && logger_str != "file") {
             LOGGER_LOG_WARN("Unknown access logger type `%s', assuming `file'", logger_str.c_str());
         }
-        access_logger_type_ = LoggerTypeFile;
+        access_logger_type_ = AccessLoggerTypeFile;
     }
 
     // AccessLoggerPath

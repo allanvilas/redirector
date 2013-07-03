@@ -1,3 +1,5 @@
+#include <fstream>
+
 #include "file_access_logger.hpp"
 
 void file_access_logger::log_string(const std::string &str)

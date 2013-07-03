@@ -101,6 +101,7 @@ set(redirector_SOURCES
     quota_manager.cpp
     subnet.cpp
     subnet_lockdown_manager.cpp
+    syslog_access_logger.cpp
     utip_client.cpp)
 
 set(redirector_HEADERS
@@ -131,6 +132,7 @@ set(redirector_HEADERS
     stream_interface_connector.hpp
     subnet.hpp
     subnet_lockdown_manager.hpp
+    syslog_access_logger.hpp
     tokenizer.hpp
     utip_client.hpp
     utip_headers.hpp)

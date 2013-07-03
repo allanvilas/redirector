@@ -12,8 +12,8 @@ class config_manager : private boost::noncopyable
 {
     public:
         typedef enum {
-            LoggerTypeFile,
-            LoggerTypeSyslog
+            AccessLoggerTypeFile,
+            AccessLoggerTypeSyslog
         } access_logger_type_t;
 
         void load(const std::string &filename);

@@ -16,6 +16,7 @@
 #include "file_access_logger.hpp"
 #include "logger.hpp"
 #include "processed_access.hpp"
+#include "syslog_access_logger.hpp"
 
 static bool s_sig_hup = false;
 static bool s_sig_usr1 = false;
@@ -60,7 +61,7 @@ int main(int argc, char **argv)
     std::string custom_block_pages_file = DEFAULT_CUSTOM_BLOCK_PAGES_FILE;
     std::string traffic_quota_db_file = DEFAULT_TRAFFIC_QUOTA_DATABASE_FILE;
     std::string time_quota_db_file = DEFAULT_TIME_QUOTA_DATABASE_FILE;
-    std::string log_file = DEFAULT_LOG_FILE;
+    std::string log_file;
     bool parse_only = false;
 
     // Parse the command line arguments
@@ -231,11 +232,28 @@ int main(int argc, char **argv)
             first = false;
         }
 
-        // Configure the logger
-        // TODO: Support different loggers
-        file_access_logger *logger = new file_access_logger();
-        logger->set_filename(log_file);
-        g_access_logger = logger;
+        // Configure the access logger
+        switch (g_config_manager.get_access_logger_type()) {
+            case config_manager::AccessLoggerTypeFile: {
+                file_access_logger *access_logger = new file_access_logger();
+                if (log_file.empty())
+                    access_logger->set_filename(g_config_manager.get_file_access_logger_path());
+                else
+                    access_logger->set_filename(log_file);
+                g_access_logger = access_logger;
+                break;
+            }
+            case config_manager::AccessLoggerTypeSyslog: {
+                if (!log_file.empty())
+                    LOGGER_LOG_WARN("Ignoring the -l argument as the syslog logger is being used.");
+
+                syslog_access_logger *access_logger = new syslog_access_logger();
+                access_logger->set_facility(g_config_manager.get_syslog_access_logger_facility());
+                access_logger->set_priority(g_config_manager.get_syslog_access_logger_priority());
+                g_access_logger = access_logger;
+                break;
+            }
+        }
 
         // Process a line fetched from the standard input or one that we saved
         // the last time we fetched a line but had to reconfigure
