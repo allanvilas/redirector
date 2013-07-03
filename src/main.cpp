@@ -139,9 +139,9 @@ int main(int argc, char **argv)
     do {
         if (!first) {
             if (s_sig_hup)
-                LOG_INFO("Received SIGHUP, reloading configuration");
+                LOGGER_LOG_INFO("Received SIGHUP, reloading configuration");
             else if (s_sig_usr1)
-                LOG_INFO("Received SIGUSR1, reloading quota databases");
+                LOGGER_LOG_INFO("Received SIGUSR1, reloading quota databases");
         }
 
         if (first || s_sig_hup) {
@@ -150,7 +150,7 @@ int main(int argc, char **argv)
                 g_config_manager.load(config_file);
             }
             catch (std::exception &e) {
-                LOG_ERR("FATAL: Error loading %s: %s", config_file.c_str(), e.what());
+                LOGGER_LOG_ERR("FATAL: Error loading %s: %s", config_file.c_str(), e.what());
                 return EXIT_FAILURE;
             }
 
@@ -160,7 +160,7 @@ int main(int argc, char **argv)
                 ruleset->load(rules_file);
             }
             catch (std::exception &e) {
-                LOG_ERR("FATAL: Error loading %s: %s", rules_file.c_str(), e.what());
+                LOGGER_LOG_ERR("FATAL: Error loading %s: %s", rules_file.c_str(), e.what());
                 return EXIT_FAILURE;
             }
 
@@ -169,7 +169,7 @@ int main(int argc, char **argv)
                 ruleset->load_groups(groups_file);
             }
             catch (std::exception &e) {
-                LOG_ERR("FATAL: Error loading %s: %s", groups_file.c_str(), e.what());
+                LOGGER_LOG_ERR("FATAL: Error loading %s: %s", groups_file.c_str(), e.what());
                 return EXIT_FAILURE;
             }
 
@@ -179,7 +179,7 @@ int main(int argc, char **argv)
                     ruleset->load_subnet_lockdown(subnet_lockdown_file);
                 }
                 catch (std::exception &e) {
-                    LOG_ERR("FATAL: Error loading %s: %s", subnet_lockdown_file.c_str(), e.what());
+                    LOGGER_LOG_ERR("FATAL: Error loading %s: %s", subnet_lockdown_file.c_str(), e.what());
                     return EXIT_FAILURE;
                 }
             }
@@ -190,7 +190,7 @@ int main(int argc, char **argv)
                     ruleset->load_custom_block_pages(custom_block_pages_file);
                 }
                 catch (std::exception &e) {
-                    LOG_ERR("FATAL: Error loading %s: %s", custom_block_pages_file.c_str(), e.what());
+                    LOGGER_LOG_ERR("FATAL: Error loading %s: %s", custom_block_pages_file.c_str(), e.what());
                     return EXIT_FAILURE;
                 }
             }
@@ -202,7 +202,7 @@ int main(int argc, char **argv)
                 ruleset->load_traffic_quotas(traffic_quota_db_file);
             }
             catch (std::exception &e) {
-                LOG_ERR("FATAL: Error loading %s: %s", traffic_quota_db_file.c_str(), e.what());
+                LOGGER_LOG_ERR("FATAL: Error loading %s: %s", traffic_quota_db_file.c_str(), e.what());
                 return EXIT_FAILURE;
             }
         }
@@ -213,7 +213,7 @@ int main(int argc, char **argv)
                 ruleset->load_time_quotas(time_quota_db_file);
             }
             catch (std::exception &e) {
-                LOG_ERR("FATAL: Error loading %s: %s", time_quota_db_file.c_str(), e.what());
+                LOGGER_LOG_ERR("FATAL: Error loading %s: %s", time_quota_db_file.c_str(), e.what());
                 return EXIT_FAILURE;
             }
         }
@@ -248,7 +248,7 @@ int main(int argc, char **argv)
                 line.clear();
             }
             catch (std::exception &e) {
-                LOG_WARN("Error handling request: %s", e.what());
+                LOGGER_LOG_WARN("Error handling request: %s", e.what());
                 return EXIT_FAILURE;
             }
         }

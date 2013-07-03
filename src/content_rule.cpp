@@ -93,7 +93,7 @@ void content_rule::parse_custom(cfg_t *rule, const char *key, custom_bitset_t &b
     for (size_t i = 0; i < cfg_size(rule, key); ++i) {
         int idx = cfg_getnint(rule, key, i);
         if (idx >= INTERFACE_MAX_CUSTOM_LISTS) {
-            LOG_WARN("Ignoring custom list index above the limit (%d)", idx);
+            LOGGER_LOG_WARN("Ignoring custom list index above the limit (%d)", idx);
             continue;
         }
         else if (idx < 0) {

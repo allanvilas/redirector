@@ -47,7 +47,7 @@ class stream_interface_connector
             stream_connector<protocol_type, INTERFACE_BUFFER_LEN,
                 INTERFACE_TIMEOUT_SECS>::reconnect_if_needed(ec);
             if (ec) {
-                LOG_WARN("Interface connection error: %s", ec.message().c_str());
+                LOGGER_LOG_WARN("Interface connection error: %s", ec.message().c_str());
                 return false;
             }
             else {
@@ -61,7 +61,7 @@ class stream_interface_connector
             stream_connector<protocol_type, INTERFACE_BUFFER_LEN,
                 INTERFACE_TIMEOUT_SECS>::write_all(sizeof(request_header_t) + payload_idx, ec);
             if (ec) {
-                LOG_WARN("Interface write error: %s", ec.message().c_str());
+                LOGGER_LOG_WARN("Interface write error: %s", ec.message().c_str());
                 stream_connector<protocol_type, INTERFACE_BUFFER_LEN,
                     INTERFACE_TIMEOUT_SECS>::disconnect();
                 return false;
@@ -77,7 +77,7 @@ class stream_interface_connector
             stream_connector<protocol_type, INTERFACE_BUFFER_LEN,
                 INTERFACE_TIMEOUT_SECS>::read_into(res_h, ec);
             if (ec) {
-                LOG_WARN("Interface read error: %s", ec.message().c_str());
+                LOGGER_LOG_WARN("Interface read error: %s", ec.message().c_str());
                 stream_connector<protocol_type, INTERFACE_BUFFER_LEN,
                     INTERFACE_TIMEOUT_SECS>::disconnect();
                 return false;
@@ -93,7 +93,7 @@ class stream_interface_connector
             stream_connector<protocol_type, INTERFACE_BUFFER_LEN,
                 INTERFACE_TIMEOUT_SECS>::read_all(payload_len, ec);
             if (ec) {
-                LOG_WARN("Interface read error: %s", ec.message().c_str());
+                LOGGER_LOG_WARN("Interface read error: %s", ec.message().c_str());
                 stream_connector<protocol_type, INTERFACE_BUFFER_LEN,
                     INTERFACE_TIMEOUT_SECS>::disconnect();
                 return false;

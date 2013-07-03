@@ -6,9 +6,9 @@
 #include <cstdarg>
 
 #ifndef __FROM_LOGGER_CPP__
-# define LOG_INFO(...) g_logger.log_info(__VA_ARGS__)
-# define LOG_WARN(...) g_logger.log_warn(__VA_ARGS__)
-# define LOG_ERR(...) g_logger.log_error(__VA_ARGS__)
+# define LOGGER_LOG_INFO(...) g_logger.log_info(__VA_ARGS__)
+# define LOGGER_LOG_WARN(...) g_logger.log_warn(__VA_ARGS__)
+# define LOGGER_LOG_ERR(...) g_logger.log_error(__VA_ARGS__)
 #endif
 
 class logger : private boost::noncopyable

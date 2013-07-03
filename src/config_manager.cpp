@@ -66,14 +66,14 @@ void config_manager::load(const std::string &filename)
     // LICENSEPAGE
     cr.get<std::string>(license_page_, "licensepage");
     if (license_page_.empty()) {
-        LOG_WARN("The license page was not defined, using the block page");
+        LOGGER_LOG_WARN("The license page was not defined, using the block page");
         license_page_ = block_page_;
     }
 
     // ERRORPAGE
     cr.get<std::string>(error_page_, "errorpage");
     if (error_page_.empty()) {
-        LOG_WARN("The error page was not defined, using the block page");
+        LOGGER_LOG_WARN("The error page was not defined, using the block page");
         error_page_ = block_page_;
     }
 

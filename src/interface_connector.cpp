@@ -82,7 +82,7 @@ void interface_connector::check(const std::string &url, const content_rule &rule
 
     // Check the magic number
     if (res_h.magic != htons(INTERFACE_RESPONSE_MAGIC)) {
-        LOG_WARN("Interface read error: Bad response magic");
+        LOGGER_LOG_WARN("Interface read error: Bad response magic");
         qr.configure(query_result::ERROR_COMMUNICATION);
         return;
     }
@@ -96,7 +96,7 @@ void interface_connector::check(const std::string &url, const content_rule &rule
             qr.configure(query_result::ERROR_LICENSE);
             return;
         default:
-            LOG_WARN("Interface read error: Unknown response code");
+            LOGGER_LOG_WARN("Interface read error: Unknown response code");
         case RESPONSE_CODE_ERROR:
             qr.configure(query_result::ERROR_GENERAL);
             return;
@@ -105,12 +105,12 @@ void interface_connector::check(const std::string &url, const content_rule &rule
     // Validate the payload length
     size_t payload_len = ntohl(res_h.payload_len);
     if (payload_len < 6) {
-        LOG_WARN("Interface read error: Payload is too short");
+        LOGGER_LOG_WARN("Interface read error: Payload is too short");
         qr.configure(query_result::ERROR_COMMUNICATION);
         return;
     }
     else if (payload_len > INTERFACE_BUFFER_LEN) {
-        LOG_WARN("Interface read error: Payload is too long");
+        LOGGER_LOG_WARN("Interface read error: Payload is too long");
         qr.configure(query_result::ERROR_COMMUNICATION);
         return;
     }
@@ -129,7 +129,7 @@ void interface_connector::check(const std::string &url, const content_rule &rule
     // Find the options bitset
     uint16_t options_len = GET_UINT16(0);
     if ((idx = 2 + options_len) > payload_len) {
-        LOG_WARN("Interface read error: Options bitset is too big");
+        LOGGER_LOG_WARN("Interface read error: Options bitset is too big");
         qr.configure(query_result::ERROR_COMMUNICATION);
         return;
     }
@@ -137,7 +137,7 @@ void interface_connector::check(const std::string &url, const content_rule &rule
     // Find the categories bitset
     uint16_t cats_len = GET_UINT16(idx);
     if ((idx += 2 + cats_len) > payload_len) {
-        LOG_WARN("Interface read error: Categories bitset is too big");
+        LOGGER_LOG_WARN("Interface read error: Categories bitset is too big");
         qr.configure(query_result::ERROR_COMMUNICATION);
         return;
     }
@@ -145,7 +145,7 @@ void interface_connector::check(const std::string &url, const content_rule &rule
     // Find the custom lists bitset
     uint16_t custom_len = GET_UINT16(idx);
     if (idx + 2 + custom_len > payload_len) {
-        LOG_WARN("Interface read error: Custom bitset is too big");
+        LOGGER_LOG_WARN("Interface read error: Custom bitset is too big");
         qr.configure(query_result::ERROR_COMMUNICATION);
         return;
     }

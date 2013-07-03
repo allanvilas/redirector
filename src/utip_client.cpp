@@ -15,7 +15,7 @@ utip_client::utip_client()
     boost::system::error_code ec;
     connect(ec);
     if (ec)
-        LOG_WARN("Utip connection error: %s", ec.message().c_str());
+        LOGGER_LOG_WARN("Utip connection error: %s", ec.message().c_str());
 }
 
 void utip_client::resolve(processed_access &pa)
@@ -24,7 +24,7 @@ void utip_client::resolve(processed_access &pa)
     boost::system::error_code ec;
     reconnect_if_needed(ec);
     if (ec) {
-        LOG_WARN("Utip connection error: %s", ec.message().c_str());
+        LOGGER_LOG_WARN("Utip connection error: %s", ec.message().c_str());
         return;
     }
 
@@ -46,7 +46,7 @@ void utip_client::resolve(processed_access &pa)
     // Send the request
     write_all(sizeof(utip_request_header) + string_buffer.size(), ec);
     if (ec) {
-        LOG_WARN("Utip write error: %s", ec.message().c_str());
+        LOGGER_LOG_WARN("Utip write error: %s", ec.message().c_str());
         disconnect();
         return;
     }
@@ -55,7 +55,7 @@ void utip_client::resolve(processed_access &pa)
     utip_response_header res_h;
     read_into(res_h, ec);
     if (ec) {
-        LOG_WARN("Utip read error: %s", ec.message().c_str());
+        LOGGER_LOG_WARN("Utip read error: %s", ec.message().c_str());
         disconnect();
         return;
     }
@@ -63,7 +63,7 @@ void utip_client::resolve(processed_access &pa)
     // Validate the payload length
     uint32_t payload_size = ntohl(res_h.payload_size);
     if (payload_size > UTIP_BUFFER_LEN) {
-        LOG_WARN("Utip read error: Response payload is too long");
+        LOGGER_LOG_WARN("Utip read error: Response payload is too long");
         disconnect();
         return;
     }
@@ -71,7 +71,7 @@ void utip_client::resolve(processed_access &pa)
     // Read the payload
     read_all(payload_size, ec);
     if (ec) {
-        LOG_WARN("Utip read error: %s", ec.message().c_str());
+        LOGGER_LOG_WARN("Utip read error: %s", ec.message().c_str());
         disconnect();
         return;
     }
@@ -80,21 +80,21 @@ void utip_client::resolve(processed_access &pa)
     QueryResponse response;
     string_buffer.assign(reinterpret_cast<const char *>(&m_buffer[0]), payload_size);
     if (!response.ParseFromString(string_buffer)) {
-        LOG_WARN("Utip read error: Unable to parse server response");
+        LOGGER_LOG_WARN("Utip read error: Unable to parse server response");
         disconnect();
         return;
     }
 
     // Check the response status
     if (response.status() != ResponseStatusOK) {
-        LOG_WARN("Utip read error: Server response status is not OK");
+        LOGGER_LOG_WARN("Utip read error: Server response status is not OK");
         disconnect();
         return;
     }
 
     // More validation
     if (response.user_size() != 1 || response.group_size() != 1) {
-        LOG_WARN("Utip read error: Malformed server response");
+        LOGGER_LOG_WARN("Utip read error: Malformed server response");
         disconnect();
         return;
     }

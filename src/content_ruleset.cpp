@@ -240,7 +240,7 @@ void content_ruleset::evaluate(processed_access &pa)
         interface_.check(pa.get_url(), *rule, qr);
     }
     catch (std::exception &e) {
-        LOG_ERR("Interface check failed: %s", e.what());
+        LOGGER_LOG_ERR("Interface check failed: %s", e.what());
         qr.configure(query_result::ERROR_COMMUNICATION);
     }
 
