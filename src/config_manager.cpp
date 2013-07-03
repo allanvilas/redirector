@@ -148,7 +148,7 @@ void config_manager::load(const std::string &filename)
             for (it = facilities.begin(); it != facilities.end(); ++it) {
                 if (it != facilities.begin())
                     oss << ", ";
-                oss << it->second;
+                oss << it->first;
             }
 
             LOGGER_LOG_INFO("AccessLoggerSyslogFacility should be one of: %s", oss.str().c_str());
@@ -190,7 +190,7 @@ void config_manager::load(const std::string &filename)
             for (it = priorities.begin(); it != priorities.end(); ++it) {
                 if (it != priorities.begin())
                     oss << ", ";
-                oss << it->second;
+                oss << it->first;
             }
 
             LOGGER_LOG_INFO("AccessLoggerSyslogPriority should be one of: %s", oss.str().c_str());
