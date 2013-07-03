@@ -36,6 +36,6 @@ void logger::log_##suffix(const char *fmt, ...) \
     va_end(ap); \
 }
 
-declare_log_fn(info, LOG_INFO)
+declare_log_fn(info, LOG_NOTICE)
 declare_log_fn(warn, LOG_WARNING)
 declare_log_fn(error, LOG_ERR)
