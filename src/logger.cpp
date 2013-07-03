@@ -14,7 +14,7 @@ logger g_logger;
 
 logger::logger()
 {
-    openlog(REDIRECTOR_SYSLOG_IDENT, LOG_NOWAIT | LOG_PID, LOG_DAEMON);
+    openlog(REDIRECTOR_SYSLOG_IDENT, LOG_NDELAY | LOG_PID, LOG_DAEMON);
 }
 
 logger::~logger()
