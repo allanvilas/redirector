@@ -11,6 +11,11 @@
 class config_manager : private boost::noncopyable
 {
     public:
+        typedef enum {
+            LoggerTypeFile,
+            LoggerTypeSyslog
+        } access_logger_type_t;
+
         void load(const std::string &filename);
 
         const std::string &get_local_iface_addr() const { return local_iface_addr_; }
@@ -35,6 +40,11 @@ class config_manager : private boost::noncopyable
 
         const std::list<std::string> &get_skipped_prefixes() const { return skipped_prefixes_; }
 
+        access_logger_type_t get_access_logger_type() const { return access_logger_type_; }
+        const std::string &get_file_access_logger_path() const { return file_access_logger_path_; }
+        int get_syslog_access_logger_facility() const { return syslog_access_logger_facility_; }
+        int get_syslog_access_logger_priority() const { return syslog_access_logger_priority_; }
+
     private:
         void parse_address(std::string &address, uint16_t &port_out, uint16_t default_port);
 
@@ -50,6 +60,10 @@ class config_manager : private boost::noncopyable
 
         std::string block_page_, license_page_, error_page_;
         std::list<std::string> skipped_prefixes_;
+
+        access_logger_type_t access_logger_type_;
+        std::string file_access_logger_path_;
+        int syslog_access_logger_facility_, syslog_access_logger_priority_;
 };
 
 extern config_manager g_config_manager;
