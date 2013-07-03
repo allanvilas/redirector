@@ -100,7 +100,7 @@ void config_manager::load(const std::string &filename)
     }
 
     // AccessLoggerPath
-    cr.get<std::string>(file_access_logger_path_, "accesslogger");
+    cr.get<std::string>(file_access_logger_path_, "accessloggerpath");
     if (file_access_logger_path_.empty()) {
         file_access_logger_path_ = DEFAULT_LOG_FILE;
     }
