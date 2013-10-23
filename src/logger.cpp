@@ -23,7 +23,7 @@ logger::~logger()
 
 inline void logger::log(int level, const char *fmt, va_list ap)
 {
-    boost::lock_guard<boost::mutex> lock(mutex_);
+    std::lock_guard<boost::mutex> lock(mutex_);
     vsyslog(level, fmt, ap);
 }
 
