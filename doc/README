@@ -5,3 +5,6 @@ Dependências:
 - libconfuse
 - libprotobuf (e compiler protoc)
 - pkg-config
+
+Compile for OpenWRT
+- Similar to https://wiki.projectmeshnet.org/Build_for_OpenWRT
