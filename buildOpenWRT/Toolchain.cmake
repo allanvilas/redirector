@@ -12,11 +12,13 @@ SET(CMAKE_C_COMPILER /home/netfilter/openwrt-metarouter/trunk/staging_dir/toolch
 SET(CMAKE_CXX_COMPILER /home/netfilter/openwrt-metarouter/trunk/staging_dir/toolchain-mips_gcc-4.5-linaro_uClibc-0.9.32/bin/mips-openwrt-linux-g++)
 SET(PKG_CONFIG_EXECUTABLE /home/netfilter/openwrt-metarouter/trunk/staging_dir/host/bin/pkg-config) 
 
-SET(CMAKE_C_FLAGS "-ffreestanding -fno-exceptions -fno-stack-protector")
-SET(CMAKE_CXX_FLAGS "-ffreestanding -fno-exceptions -fno-stack-protector")
+#SET(CMAKE_C_FLAGS "-ffreestanding -fno-exceptions -fno-stack-protector")
+#SET(CMAKE_CXX_FLAGS "-DBOOST_NO_EXCEPTIONS -ffreestanding -fno-exceptions -fno-stack-protector")
 
 SET(CMAKE_FIND_ROOT_PATH /home/netfilter/openwrt-metarouter/trunk/staging_dir/target-mips_uClibc-0.9.32/ /home/netfilter/openwrt-metarouter/trunk/staging_dir/toolchain-mips_gcc-4.5-linaro_uClibc-0.9.32/)
-+option(BUILD_PFCTL_KILL_WRAPPER "Build the pfctl_kill_wrapper utility" OFF)
 # for libraries and headers in the target directories
 SET(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 SET(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+
+option(BUILD_PFCTL_KILL_WRAPPER "Build the pfctl_kill_wrapper utility" OFF)
+
