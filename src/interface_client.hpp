@@ -18,7 +18,11 @@ class interface_client
         boost::asio::ip::tcp::endpoint resolve_address(const std::string &address, uint16_t port);
 
         bool m_did_set_endpoints;
+#ifdef INTERFACE_USING_LOCAL_SOCKET
         boost::scoped_ptr<local_interface_connector> m_local_interface;
+#else
+        boost::scoped_ptr<tcp_interface_connector> m_local_interface;
+#endif
         boost::scoped_ptr<tcp_interface_connector> m_remote_interface;
 };
 

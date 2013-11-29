@@ -8,7 +8,11 @@
 interface_client::interface_client()
     : m_did_set_endpoints(false)
 {
+#ifdef INTERFACE_USING_LOCAL_SOCKET
     m_local_interface.reset(new local_interface_connector());
+#else
+    m_local_interface.reset(new tcp_interface_connector());
+#endif
     if (g_config_manager.is_using_remote_iface()) {
         m_local_interface->set_task(interface_connector::TASK_CHECK_LOCAL_LISTS);
         m_remote_interface.reset(new tcp_interface_connector());

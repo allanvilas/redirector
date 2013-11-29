@@ -13,3 +13,6 @@ exports for OpenWRT example
 export STAGING_PREFIX=/home/netfilter/openwrt-metarouter/trunk/staging_dir/target-mips_uClibc-0.9.32
 export PKG_CONFIG_PATH=/home/netfilter/openwrt-metarouter/trunk/staging_dir/target-mips_uClibc-0.9.32/usr/lib/pkgconfig/
 export PATH=/home/netfilter/openwrt-metarouter/trunk/staging_dir/host/bin/:$PATH
+
+cd /home/netfilter/openwrt-metarouter/trunk/netfilter/redirector/buildOpenWRT
+cmake -DCMAKE_TOOLCHAIN_FILE=./Toolchain.cmake ..
