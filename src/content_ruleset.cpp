@@ -18,6 +18,7 @@
 #include "interface_client.hpp"
 #include "query_result.hpp"
 #include "utip_client.hpp"
+#include "arpDatabase.hpp"
 
 content_ruleset::content_ruleset()
 {
@@ -187,6 +188,10 @@ void content_ruleset::evaluate(processed_access &pa)
     // If there's no source user, try to resolve it with utip
     if (utip_.get() && pa.get_src_user().empty())
         utip_->resolve(pa);
+
+#ifdef ARPDATABASE
+	pa.set_src_user (arp_.getArpFromIp(pa.get_src_address().to_string()));
+#endif
 
     // If there's an user now, try to resolve it to a group and also check for IP lockdown
     if (!pa.get_src_user().empty()) {

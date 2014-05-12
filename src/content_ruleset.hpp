@@ -41,6 +41,9 @@ class content_ruleset : private boost::noncopyable
         local_white_blacklists locallists_;
 #endif
         std::auto_ptr<utip_client> utip_;
+#ifdef ARPDATABASE
+	arpDatabase arp_;
+#endif
         groups_manager groups_;
         subnet_lockdown_manager subnet_lockdown_;
         block_page_manager block_pages_;

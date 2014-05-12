@@ -6,9 +6,9 @@ include(CheckLibraryExists)
 
 if(CMAKE_COMPILER_IS_GNUCXX)
     if(EXISTS /usr/ports AND IS_DIRECTORY /usr/ports)
-        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall")
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Os -Wall")
     else(EXISTS /usr/ports AND IS_DIRECTORY /usr/ports)
-        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Werror")
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Os -Wall")
     endif(EXISTS /usr/ports AND IS_DIRECTORY /usr/ports)
     set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS} -ggdb -O0")
 endif(CMAKE_COMPILER_IS_GNUCXX)
@@ -36,7 +36,7 @@ find_package(PkgConfig)
 pkg_check_modules(Confuse REQUIRED libconfuse)
 pkg_check_modules(Protobuf REQUIRED protobuf)
 
-find_program(PROTOC_EXECUTABLE NAMES protoc PATHS /usr/bin /usr/local/bin DOC "Protobuf compiler executable")
+find_program(PROTOC_EXECUTABLE NAMES protoc PATHS /usr/bin /usr/local/bin /home/ubuntu/openwrt/trunk/staging_dir/host/bin DOC "Protobuf compiler executable")
 if(NOT PROTOC_EXECUTABLE)
     message(FATAL_ERROR "Failed to locate the protoc compiler")
 endif(NOT PROTOC_EXECUTABLE)
@@ -75,7 +75,7 @@ link_directories(/usr/lib
                  ${Protobuf_LIBRARY_DIRS})
 
 set(REDIRECTOR_VERSION_STRING "${CPACK_PACKAGE_VERSION_MAJOR}.${CPACK_PACKAGE_VERSION_MINOR}.${CPACK_PACKAGE_VERSION_PATCH}")
-option(INTERFACE_USING_LOCAL_SOCKET "Use a local (Unix) socket instead of a TCP socket for the interface connection" ON)
+option(INTERFACE_USING_LOCAL_SOCKET "Use a local (Unix) socket instead of a TCP socket for the interface connection" OFF)
 
 option(LOG_NO_MATCH_CATEGORIES "Log the categories that don't match an access (not recommended)" OFF)
 
@@ -97,6 +97,7 @@ configure_file(config.hpp.in ${CMAKE_CURRENT_BINARY_DIR}/config.hpp)
 set(redirector_SOURCES
     ${CMAKE_CURRENT_BINARY_DIR}/utip.pb.cc
     access_logger.cpp
+    arpDatabase.cpp
     block_page_manager.cpp
     config_manager.cpp
     config_reader.cpp
@@ -126,6 +127,7 @@ set(redirector_HEADERS
     conditions/subnet_content_rule_condition.hpp
     conditions/user_content_rule_condition.hpp
     access_logger.hpp
+    arpDatabase.hpp
     block_page_manager.hpp
     config.hpp
     config_manager.hpp
