@@ -5,9 +5,9 @@ include(CheckLibraryExists)
 
 if(CMAKE_COMPILER_IS_GNUCXX)
     if(EXISTS /usr/ports AND IS_DIRECTORY /usr/ports)
-        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall")
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Os -Wall")
     else(EXISTS /usr/ports AND IS_DIRECTORY /usr/ports)
-        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall")
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Os -Wall")
     endif(EXISTS /usr/ports AND IS_DIRECTORY /usr/ports)
     set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS} -ggdb -O0")
 endif(CMAKE_COMPILER_IS_GNUCXX)
@@ -85,6 +85,7 @@ configure_file(config.hpp.in ${CMAKE_CURRENT_BINARY_DIR}/config.hpp)
 set(redirector_SOURCES
     ${CMAKE_CURRENT_BINARY_DIR}/utip.pb.cc
     access_logger.cpp
+    arpDatabase.cpp
     block_page_manager.cpp
     config_manager.cpp
     config_reader.cpp
@@ -113,6 +114,7 @@ set(redirector_HEADERS
     conditions/subnet_content_rule_condition.hpp
     conditions/user_content_rule_condition.hpp
     access_logger.hpp
+    arpDatabase.hpp
     block_page_manager.hpp
     config.hpp
     config_manager.hpp
