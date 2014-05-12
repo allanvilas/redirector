@@ -16,3 +16,9 @@ export PATH=/home/netfilter/openwrt-metarouter/trunk/staging_dir/host/bin/:$PATH
 
 cd /home/netfilter/openwrt-metarouter/trunk/netfilter/redirector/buildOpenWRT
 cmake -DCMAKE_TOOLCHAIN_FILE=./Toolchain.cmake ..
+
+
+Important DEFINE option
+LOG_MILISECONDS -> Log will have milisecond resolution
+LOCAL_WHITE_BLACKLISTS -> Will have local white and blacklists
+ARPDATABASE -> Will use arp entries instead of utip as username
