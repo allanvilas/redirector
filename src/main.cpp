@@ -9,6 +9,7 @@
 
 #ifdef HAVE_GETOPT_H
 # include <getopt.h>
+# include <unistd.h>
 #endif
 
 #include "config_manager.hpp"

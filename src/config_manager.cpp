@@ -104,6 +104,14 @@ void config_manager::load(const std::string &filename)
     if (file_access_logger_path_.empty()) {
         file_access_logger_path_ = DEFAULT_LOG_FILE;
     }
+    
+    // Local Lists path
+#ifdef LOCAL_WHITE_BLACKLISTS
+    cr.get<std::string>(local_list_dir_,"locallistdir");
+    if (local_list_dir_.empty()) {
+        local_list_dir_ = DEFAULT_LOCAL_LIST_DIR;
+    }
+#endif
 
     std::map<std::string, int> facilities;
 #define DECLARE_FACILITY(f) \

@@ -24,6 +24,9 @@ content_ruleset::content_ruleset()
 {
     if (g_config_manager.is_using_utip())
         utip_.reset(new utip_client);
+#ifdef LOCAL_WHITE_BLACKLISTS
+    locallists_.load();
+#endif
 }
 
 content_ruleset::~content_ruleset()
@@ -248,6 +251,10 @@ void content_ruleset::evaluate(processed_access &pa)
         LOGGER_LOG_ERR("Interface check failed: %s", e.what());
         qr.configure(query_result::ERROR_COMMUNICATION);
     }
+
+#ifdef LOCAL_WHITE_BLACKLISTS
+    locallists_.checklocal(pa.get_url(), *rule, qr);
+#endif
 
     // Parse it and send our response
     switch (qr.result()) {

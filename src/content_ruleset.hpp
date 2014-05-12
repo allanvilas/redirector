@@ -17,6 +17,9 @@
 #include "subnet_lockdown_manager.hpp"
 #include "utip_client.hpp"
 #include "arpDatabase.hpp"
+#ifdef LOCAL_WHITE_BLACKLISTS
+#include "local_white_blacklists.hpp"
+#endif
 
 class content_ruleset : private boost::noncopyable
 {
@@ -35,6 +38,9 @@ class content_ruleset : private boost::noncopyable
 
     private:
         interface_client interface_;
+#ifdef LOCAL_WHITE_BLACKLISTS
+        local_white_blacklists locallists_;
+#endif
         std::auto_ptr<utip_client> utip_;
 #ifdef ARPDATABASE
 	arpDatabase arp_;

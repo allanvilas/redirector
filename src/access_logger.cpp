@@ -10,10 +10,13 @@ access_logger *g_access_logger;
 void access_logger::log(const processed_access &pa, const query_result &qr)
 {
     std::ostringstream oss;
-    struct timeval time_log;   
-
+    struct timeval time_log;
     gettimeofday(&time_log, NULL);
+#ifdef LOG_MILISECONDS
     oss << time_log.tv_sec << '.' << time_log.tv_usec << ' ' << pa.get_url() << ' ' << qr.result() << ' ';
+#else
+    oss << time_log.tv_sec << ' ' << pa.get_url() << ' ' << qr.result() << ' ';
+#endif
 
     if (qr.matched_indices().empty()) {
         oss << '-';
