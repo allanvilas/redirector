@@ -30,6 +30,9 @@ class config_manager : private boost::noncopyable
         const std::string &get_block_page() const { return block_page_; }
         const std::string &get_license_page() const { return license_page_; }
         const std::string &get_error_page() const { return error_page_; }
+#ifdef LOCAL_WHITE_BLACKLISTS
+    const std::string &get_local_list_dir() const { return local_list_dir_;}
+#endif
 
         bool is_using_utip() const { return using_utip_; }
         bool is_using_subnet_lockdown() const { return using_subnet_lockdown_; }
@@ -53,12 +56,17 @@ class config_manager : private boost::noncopyable
         bool using_traffic_quotas_, using_time_quotas_;
 
         std::string local_iface_addr_, remote_iface_addr_, utip_addr_;
+
 #ifndef INTERFACE_USING_LOCAL_SOCKET
         uint16_t local_iface_port_;
 #endif
         uint16_t remote_iface_port_;
 
         std::string block_page_, license_page_, error_page_;
+    
+#ifdef LOCAL_WHITE_BLACKLISTS
+        std::string local_list_dir_;
+#endif
         std::list<std::string> skipped_prefixes_;
 
         access_logger_type_t access_logger_type_;

@@ -3,6 +3,7 @@ include(CheckIncludeFile)
 include(CheckIncludeFileCXX)
 include(CheckLibraryExists)
 
+
 if(CMAKE_COMPILER_IS_GNUCXX)
     if(EXISTS /usr/ports AND IS_DIRECTORY /usr/ports)
         set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall")
@@ -19,10 +20,12 @@ include_directories(${Boost_INCLUDE_DIRS})
 CHECK_INCLUDE_FILE_CXX(boost/thread/lock_guard.hpp HAVE_BOOST_THREAD_LOCK_GUARD_HPP)
 
 CHECK_INCLUDE_FILE(getopt.h HAVE_GETOPT_H)
+if (NOT HAVE_GETOPT_H)
+  CHECK_INCLUDE_FILE(unistd.h HAVE_GETOPT_H)
+endif(NOT HAVE_GETOPT_H)
+
 CHECK_FUNCTION_EXISTS(getopt HAVE_GETOPT)
-if(NOT HAVE_GETOPT)
-    message(FATAL_ERROR "This platform does not support getopt")
-endif(NOT HAVE_GETOPT)
+
 
 CHECK_LIBRARY_EXISTS(pthread pthread_create "" LIBPTHREAD_EXISTS)
 if(LIBPTHREAD_EXISTS)
@@ -50,9 +53,18 @@ foreach(name ${PROTOBUF_FILES})
         COMMENT "Compiling ${name}")
 endforeach(name)
 
+# Find libnfi
+find_path(NFI_INCLUDE_DIR libnfi/ContentList.h /usr/include /usr/local/include)
+find_library(NFI_LIBRARY NAMES nfi)
+if(NOT NFI_INCLUDE_DIR OR NOT NFI_LIBRARY)
+     message(FATAL_ERROR "Unable to find libnfi")
+endif(NOT NFI_INCLUDE_DIR OR NOT NFI_LIBRARY)
+set(ADDITIONAL_LIBRARIES ${ADDITIONAL_LIBRARIES} nfi)
+
 include_directories(${Boost_INCLUDE_DIRS}
                     ${Confuse_INCLUDE_DIRS}
                     ${Protobuf_INCLUDE_DIRS}
+                    ${NFI_INCLUDE_DIR}
                     ${CMAKE_CURRENT_SOURCE_DIR}
                     ${CMAKE_CURRENT_BINARY_DIR})
 
@@ -96,6 +108,7 @@ set(redirector_SOURCES
     interface_categories.cpp
     interface_client.cpp
     interface_connector.cpp
+    local_white_blacklists.cpp
     logger.cpp
     main.cpp
     quota_manager.cpp
@@ -125,6 +138,7 @@ set(redirector_HEADERS
     interface_categories.hpp
     interface_client.hpp
     interface_connector.hpp
+    local_white_blacklists.hpp
     logger.hpp
     processed_access.hpp
     quota_manager.hpp
@@ -143,6 +157,7 @@ target_link_libraries(
     ${Boost_LIBRARIES}
     ${Confuse_LIBRARIES}
     ${Protobuf_LIBRARIES}
-    ${pthread_LIBRARIES})
+    ${pthread_LIBRARIES}
+    ${ADDITIONAL_LIBRARIES} )
 
 install(TARGETS redirector DESTINATION bin)

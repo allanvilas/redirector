@@ -34,6 +34,9 @@ class interface_categories
 
         bool is_whitelist_set(const uint8_t *bitset, size_t bitset_len) const;
         bool is_blacklist_set(const uint8_t *bitset, size_t bitset_len) const;
+    
+        bool is_whitelist_set() const;
+        bool is_blacklist_set() const;
 
     private:
         static const int CATEGORY_BLACKLIST = 23;
@@ -66,5 +69,17 @@ inline bool interface_categories::is_blacklist_set(const uint8_t *bitset, size_t
     else
         return false;
 }
+
+
+inline bool interface_categories::is_blacklist_set() const
+{
+    return blacklist_set_;
+}
+
+inline bool interface_categories:: is_whitelist_set() const
+{
+    return whitelist_set_;
+}
+
 
 #endif

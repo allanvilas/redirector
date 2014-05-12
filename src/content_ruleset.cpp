@@ -244,6 +244,10 @@ void content_ruleset::evaluate(processed_access &pa)
         qr.configure(query_result::ERROR_COMMUNICATION);
     }
 
+#ifdef LOCAL_WHITE_BLACKLISTS
+    locallists_.checklocal(pa.get_url(), *rule, qr);
+#endif
+
     // Parse it and send our response
     switch (qr.result()) {
         case query_result::ALLOWED_NO_MATCH:

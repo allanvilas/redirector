@@ -18,6 +18,7 @@
 #define DEFAULT_TRAFFIC_QUOTA_DATABASE_FILE LOCALSTATEDIR "/db/netfilter/traffic_quota.db"
 #define DEFAULT_TIME_QUOTA_DATABASE_FILE LOCALSTATEDIR "/db/netfilter/time_quota.db"
 #define DEFAULT_LOG_FILE LOCALSTATEDIR "/log/netfilter.log"
+#define DEFAULT_LOCAL_LIST_DIR "/etc"
 
 #define DEFAULT_TIMEOUT_SECS 10
 
