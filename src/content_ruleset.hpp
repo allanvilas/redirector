@@ -16,6 +16,7 @@
 #include "quota_manager.hpp"
 #include "subnet_lockdown_manager.hpp"
 #include "utip_client.hpp"
+#include "arpDatabase.hpp"
 #ifdef LOCAL_WHITE_BLACKLISTS
 #include "local_white_blacklists.hpp"
 #endif

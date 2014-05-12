@@ -24,6 +24,9 @@ content_ruleset::content_ruleset()
 {
     if (g_config_manager.is_using_utip())
         utip_.reset(new utip_client);
+#ifdef LOCAL_WHITE_BLACKLISTS
+    locallists_.load();
+#endif
 }
 
 content_ruleset::~content_ruleset()
