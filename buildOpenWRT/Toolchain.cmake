@@ -16,7 +16,7 @@ SET(PROTOC_EXECUTABLE /home/netfilter/openwrt-nprovein/openwrt-realtek/staging_d
 #SET(CMAKE_C_FLAGS "-ffreestanding -fno-exceptions -fno-stack-protector")
 #SET(CMAKE_CXX_FLAGS "-DBOOST_NO_EXCEPTIONS -ffreestanding -fno-exceptions -fno-stack-protector")
 SET(CMAKE_C_FLAGS "-Os")
-SET(CMAKE_CXX_FLAGS "-Os -DARPDATABASE")
+SET(CMAKE_CXX_FLAGS "-Os -DLOCAL_WHITE_BLACKLISTS -DARPDATABASE -DLOG_MILISECONDS")
 
 SET(CMAKE_FIND_ROOT_PATH /home/netfilter/openwrt-nprovein/openwrt-realtek/staging_dir/target-mips_rlx4181_uClibc-0.9.33.2_lexra/ /home/netfilter/openwrt-nprovein/trunk/staging_dir/toolchain-mips_rlx4181_gcc-4.5-linaro_uClibc-0.9.33.2/)
 # for libraries and headers in the target directories

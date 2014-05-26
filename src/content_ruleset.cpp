@@ -154,7 +154,8 @@ inline void content_ruleset::send_block_page(const processed_access &pa, const q
             page += ',';
         page += boost::lexical_cast<std::string>(idx);
     }
-
+    if (g_config_manager.is_using_extra_info_block_page())
+	page += g_config_manager.get_extra_info_block_page();
     // Send it away
     send_page(pa, page);
 }
