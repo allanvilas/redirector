@@ -34,7 +34,6 @@ endif(LIBPTHREAD_EXISTS)
 
 find_package(PkgConfig)
 pkg_check_modules(Confuse REQUIRED libconfuse)
-pkg_check_modules(Protobuf REQUIRED protobuf)
 
 find_program(PROTOC_EXECUTABLE NAMES protoc PATHS /usr/bin /usr/local/bin /home/ubuntu/openwrt/trunk/staging_dir/host/bin DOC "Protobuf compiler executable")
 if(NOT PROTOC_EXECUTABLE)
@@ -72,7 +71,7 @@ link_directories(/usr/lib
                  /usr/local/lib
                  ${Boost_LIBRARY_DIRS}
                  ${Confuse_LIBRARY_DIRS}
-                 ${Protobuf_LIBRARY_DIRS})
+                 )
 
 set(REDIRECTOR_VERSION_STRING "${CPACK_PACKAGE_VERSION_MAJOR}.${CPACK_PACKAGE_VERSION_MINOR}.${CPACK_PACKAGE_VERSION_PATCH}")
 option(INTERFACE_USING_LOCAL_SOCKET "Use a local (Unix) socket instead of a TCP socket for the interface connection" OFF)
@@ -95,7 +94,6 @@ mark_as_advanced(LOCALSTATEDIR SYSCONFDIR)
 configure_file(config.hpp.in ${CMAKE_CURRENT_BINARY_DIR}/config.hpp)
 
 set(redirector_SOURCES
-    ${CMAKE_CURRENT_BINARY_DIR}/utip.pb.cc
     access_logger.cpp
     arpDatabase.cpp
     block_page_manager.cpp
@@ -116,11 +114,10 @@ set(redirector_SOURCES
     subnet.cpp
     subnet_lockdown_manager.cpp
     syslog_access_logger.cpp
-    utip_client.cpp)
+    )
 
 set(redirector_HEADERS
     ${CMAKE_CURRENT_BINARY_DIR}/config.hpp
-    ${CMAKE_CURRENT_BINARY_DIR}/utip.pb.h
     conditions/group_content_rule_condition.hpp
     conditions/ip_content_rule_condition.hpp
     conditions/range_content_rule_condition.hpp
@@ -158,7 +155,6 @@ target_link_libraries(
     redirector
     ${Boost_LIBRARIES}
     ${Confuse_LIBRARIES}
-    ${Protobuf_LIBRARIES}
     ${pthread_LIBRARIES}
     ${ADDITIONAL_LIBRARIES} )
 

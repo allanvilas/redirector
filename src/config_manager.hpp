@@ -21,7 +21,6 @@ class config_manager : private boost::noncopyable
         const std::string &get_local_iface_addr() const { return local_iface_addr_; }
         const std::string &get_remote_iface_addr() const { return remote_iface_addr_; }
         const std::string &get_utip_addr() const { return utip_addr_; }
-
 #ifndef INTERFACE_USING_LOCAL_SOCKET
         uint16_t get_local_iface_port() const { return local_iface_port_; }
 #endif
@@ -30,7 +29,7 @@ class config_manager : private boost::noncopyable
         const std::string &get_block_page() const { return block_page_; }
         const std::string &get_license_page() const { return license_page_; }
         const std::string &get_error_page() const { return error_page_; }
-	const std::string &get_extra_info_block_page() const { return extra_info_block_page_; }
+        const std::string &get_extra_info_block_page() const { return extra_info_block_page_; }
 #ifdef LOCAL_WHITE_BLACKLISTS
     const std::string &get_local_list_dir() const { return local_list_dir_;}
 #endif
@@ -56,11 +55,11 @@ class config_manager : private boost::noncopyable
         bool using_remote_iface_, using_utip_;
         bool using_subnet_lockdown_, using_custom_block_pages_;
         bool using_traffic_quotas_, using_time_quotas_;
-	bool using_extra_info_block_page_;
+        bool using_extra_info_block_page_;
 
         std::string local_iface_addr_, remote_iface_addr_, utip_addr_;
-	std::string extra_info_block_page_;
-
+        std::string extra_info_block_page_;
+        
 #ifndef INTERFACE_USING_LOCAL_SOCKET
         uint16_t local_iface_port_;
 #endif
@@ -81,3 +80,4 @@ class config_manager : private boost::noncopyable
 extern config_manager g_config_manager;
 
 #endif
+

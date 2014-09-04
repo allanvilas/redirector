@@ -22,8 +22,11 @@
 
 content_ruleset::content_ruleset()
 {
+#ifndef ARPDATABASE
     if (g_config_manager.is_using_utip())
         utip_.reset(new utip_client);
+#endif
+
 #ifdef LOCAL_WHITE_BLACKLISTS
     locallists_.load();
 #endif
@@ -155,7 +158,8 @@ inline void content_ruleset::send_block_page(const processed_access &pa, const q
         page += boost::lexical_cast<std::string>(idx);
     }
     if (g_config_manager.is_using_extra_info_block_page())
-	page += g_config_manager.get_extra_info_block_page();
+        page += g_config_manager.get_extra_info_block_page();    
+
     // Send it away
     send_page(pa, page);
 }
@@ -188,10 +192,11 @@ void content_ruleset::evaluate(processed_access &pa)
             return;
         }
     }
-
+#ifndef ARPDATABASE
     // If there's no source user, try to resolve it with utip
     if (utip_.get() && pa.get_src_user().empty())
         utip_->resolve(pa);
+#endif
 
 #ifdef ARPDATABASE
 	pa.set_src_user (arp_.getArpFromIp(pa.get_src_address().to_string()));
@@ -281,7 +286,8 @@ void content_ruleset::evaluate(processed_access &pa)
 
         case query_result::ERROR_COMMUNICATION:
         case query_result::ERROR_GENERAL:
-            send_error_page(pa);
+            //send_error_page(pa);
+            send_allowed();
             break;
 
         default:
@@ -289,3 +295,4 @@ void content_ruleset::evaluate(processed_access &pa)
             break;
     }
 }
+

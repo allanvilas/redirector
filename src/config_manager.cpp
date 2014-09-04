@@ -64,9 +64,10 @@ void config_manager::load(const std::string &filename)
 
     cr.get<std::string>(extra_info_block_page_,"extrainfoblockpage");
     if (extra_info_block_page_.empty())
-	using_extra_info_block_page_ = false;
+       using_extra_info_block_page_ = false;
     else
-	using_extra_info_block_page_ = true;
+       using_extra_info_block_page_ = true;
+
 
     // CustomBlockPages
     if (!cr.get<bool>(using_custom_block_pages_, "customblockpages"))
@@ -226,3 +227,4 @@ void config_manager::parse_address(std::string &address, uint16_t &port_out, uin
         address = address.substr(colon + 1);
     }
 }
+
