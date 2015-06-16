@@ -116,6 +116,7 @@ set(redirector_SOURCES
     subnet.cpp
     subnet_lockdown_manager.cpp
     syslog_access_logger.cpp
+    user_limit.cpp;
     utip_client.cpp)
 
 set(redirector_HEADERS
@@ -150,6 +151,7 @@ set(redirector_HEADERS
     subnet_lockdown_manager.hpp
     syslog_access_logger.hpp
     tokenizer.hpp
+    user_limit.hpp;
     utip_client.hpp
     utip_headers.hpp)
 
