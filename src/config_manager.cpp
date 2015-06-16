@@ -213,6 +213,15 @@ void config_manager::load(const std::string &filename)
             syslog_access_logger_priority_ = it->second;
         }
     }
+
+    // UserLimit
+    if (!cr.get<time_t>(user_limit_timeout_, "userlimittimeout")){
+        user_limit_timeout_ = DEFAULT_USER_LIMIT_TIMEOUT_SECS;
+    }
+
+    if (!cr.get<size_t>(user_limit_count_, "userlimitcount")){
+        user_limit_count_ = DEFAULT_USER_LIMIT_COUNT;
+    }
 }
 
 void config_manager::parse_address(std::string &address, uint16_t &port_out, uint16_t default_port)
