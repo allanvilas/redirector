@@ -222,7 +222,7 @@ void config_manager::parse_address(std::string &address, uint16_t &port_out, uin
         port_out = default_port;
     }
     else {
-        port_out = boost::lexical_cast<uint16_t>(address.substr(0, colon));
-        address = address.substr(colon + 1);
+        port_out = boost::lexical_cast<uint16_t>(address.substr(colon + 1));
+        address = address.substr(0, colon);
     }
 }
