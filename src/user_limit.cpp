@@ -2,6 +2,7 @@
 
 #include "user_limit.hpp"
 
+user_limit g_user_limit;
 
 bool user_limit::insert(std::string& ip) {
 	std::time_t curr_time = std::time(NULL);

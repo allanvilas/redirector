@@ -4,11 +4,12 @@
 #include <ctime>
 #include <string>
 #include <list>
+#include <boost/noncopyable.hpp>
 #include <boost/unordered_map.hpp>
 
 #include "config_manager.hpp"
 
-class user_limit {
+class user_limit : private boost::noncopyable {
 
 	public:
 		size_t size() const {
@@ -17,7 +18,7 @@ class user_limit {
 
 		bool insert(std::string& ip);
 
-		user_limit() {
+		void load() {
 			num_users_ = g_config_manager.get_user_limit_count();
 			user_timeout_secs_ = g_config_manager.get_user_limit_timeout();
 		}
@@ -36,5 +37,7 @@ class user_limit {
 		CacheMap user_map_;
 
 };
+
+extern user_limit g_user_limit;
 
 #endif

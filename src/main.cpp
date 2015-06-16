@@ -18,6 +18,8 @@
 #include "logger.hpp"
 #include "processed_access.hpp"
 #include "syslog_access_logger.hpp"
+#include "user_limit.hpp"
+
 
 static bool s_sig_hup = false;
 static bool s_sig_usr1 = false;
@@ -155,6 +157,9 @@ int main(int argc, char **argv)
                 LOGGER_LOG_ERR("FATAL: Error loading %s: %s", config_file.c_str(), e.what());
                 return EXIT_FAILURE;
             }
+
+            // Load user limit configurations
+            g_user_limit.load();
 
             // Parse the rules file
             ruleset.reset(new content_ruleset);
