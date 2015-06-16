@@ -75,7 +75,7 @@ link_directories(/usr/lib
                  ${Protobuf_LIBRARY_DIRS})
 
 set(REDIRECTOR_VERSION_STRING "${CPACK_PACKAGE_VERSION_MAJOR}.${CPACK_PACKAGE_VERSION_MINOR}.${CPACK_PACKAGE_VERSION_PATCH}")
-option(INTERFACE_USING_LOCAL_SOCKET "Use a local (Unix) socket instead of a TCP socket for the interface connection" OFF)
+option(INTERFACE_USING_LOCAL_SOCKET "Use a local (Unix) socket instead of a TCP socket for the interface connection" ON)
 
 option(LOG_NO_MATCH_CATEGORIES "Log the categories that don't match an access (not recommended)" OFF)
 
@@ -116,7 +116,7 @@ set(redirector_SOURCES
     subnet.cpp
     subnet_lockdown_manager.cpp
     syslog_access_logger.cpp
-    user_limit.cpp;
+    user_limit.cpp
     utip_client.cpp)
 
 set(redirector_HEADERS
@@ -151,7 +151,7 @@ set(redirector_HEADERS
     subnet_lockdown_manager.hpp
     syslog_access_logger.hpp
     tokenizer.hpp
-    user_limit.hpp;
+    user_limit.hpp
     utip_client.hpp
     utip_headers.hpp)
 
