@@ -23,6 +23,7 @@ class query_result
             BLOCKED_SUBNET_LOCKDOWN,
             BLOCKED_TRAFFIC_QUOTA,
             BLOCKED_TIME_QUOTA,
+            BLOCKED_USER_LIMIT_COUNT,
 
             ERROR_LICENSE = 2000,
             ERROR_COMMUNICATION,
