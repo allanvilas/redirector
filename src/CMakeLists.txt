@@ -61,6 +61,9 @@ if(NOT NFI_INCLUDE_DIR OR NOT NFI_LIBRARY)
 endif(NOT NFI_INCLUDE_DIR OR NOT NFI_LIBRARY)
 set(ADDITIONAL_LIBRARIES ${ADDITIONAL_LIBRARIES} nfi)
 
+# Add librt used by boost/interprocess
+set(ADDITIONAL_LIBRARIES ${ADDITIONAL_LIBRARIES} rt)
+
 include_directories(${Boost_INCLUDE_DIRS}
                     ${Confuse_INCLUDE_DIRS}
                     ${Protobuf_INCLUDE_DIRS}
@@ -113,6 +116,7 @@ set(redirector_SOURCES
     logger.cpp
     main.cpp
     quota_manager.cpp
+    shared_memory_manager.cpp
     subnet.cpp
     subnet_lockdown_manager.cpp
     syslog_access_logger.cpp
@@ -145,11 +149,13 @@ set(redirector_HEADERS
     logger.hpp
     processed_access.hpp
     quota_manager.hpp
+    shared_memory_manager.hpp
     stream_connector.hpp
     stream_interface_connector.hpp
     subnet.hpp
     subnet_lockdown_manager.hpp
     syslog_access_logger.hpp
+    timestamp.hpp
     tokenizer.hpp
     user_limit.hpp
     utip_client.hpp
@@ -163,5 +169,12 @@ target_link_libraries(
     ${Protobuf_LIBRARIES}
     ${pthread_LIBRARIES}
     ${ADDITIONAL_LIBRARIES} )
+
+add_custom_target(
+    pre_redirector
+    COMMAND touch ${CMAKE_CURRENT_SOURCE_DIR}/timestamp.hpp
+)
+
+add_dependencies(redirector pre_redirector)
 
 install(TARGETS redirector DESTINATION bin)
