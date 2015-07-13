@@ -12,7 +12,9 @@ void user_limit::load() {
     num_users_ = g_config_manager.get_user_limit_count();
     user_timeout_secs_ = g_config_manager.get_user_limit_timeout();
 
+    scoped_lock<interprocess_mutex> lock(g_shared_memory_manager.get_lock());
     managed_shared_memory &seg = g_shared_memory_manager.segment();
+
     user_list_ = seg.find_or_construct<CacheList>(USER_LIST_NAME)(seg.get_segment_manager());
     user_map_ = seg.find_or_construct<CacheMap>(USER_MAP_NAME)(seg.get_segment_manager());
 
@@ -20,6 +22,7 @@ void user_limit::load() {
 
 bool user_limit::insert(std::string& ip_) {
 	std::time_t curr_time = std::time(NULL);
+    scoped_lock<interprocess_mutex> lock(g_shared_memory_manager.get_lock());
     iproc::string ip(g_shared_memory_manager.segment().get_segment_manager());
     ip = ip_.c_str();
 
