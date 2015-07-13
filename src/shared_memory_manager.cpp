@@ -57,7 +57,7 @@ shared_memory_manager::shared_memory_manager() {
 
     proc_manager_ = segment().find_or_construct<manager_info>(SHM_NAME_MGR_INFO)();
     proc_manager_->process_counter++;
-    std::cout << "Procs: " << proc_manager_->process_counter << std::endl;
+    LOGGER_LOG_INFO("<info> Active Redirector Processes: %d", proc_manager_->process_counter);
 
 }
 
@@ -74,7 +74,7 @@ shared_memory_manager::~shared_memory_manager() {
     } else {
         activate_cleanup = true;
     }
-    std::cout << "Delete: " << proc_manager_->process_counter << std::endl;
+    LOGGER_LOG_INFO("<info> Cleaning up. Process counter: %d", proc_manager_->process_counter);
     delete segment_;
 
     if (activate_cleanup && control_segment_ && control_memory_lock_) {
