@@ -43,7 +43,19 @@ void interface_client::check(const std::string &url, const content_rule &rule, q
 
     if (g_config_manager.is_using_remote_iface())
         m_remote_interface->check(url, rule, qr);
-    m_local_interface->check(url, rule, qr);
+
+    // Retry exatcly once (on network error) if last connection to interface succeeded.
+    // Sometimes the connection just goes idle and there's no need to send an error.
+    bool retry = true;
+    while (true) {
+        m_local_interface->check(url, rule, qr);
+        if (qr.result() == query_result::ERROR_COMMUNICATION && retry &&
+                m_local_interface->last_connect_succeeded()){
+            retry = false;
+            continue;
+        }
+        break;
+    }
 }
 
 boost::asio::ip::tcp::endpoint interface_client::resolve_address(const std::string &address, uint16_t port)
