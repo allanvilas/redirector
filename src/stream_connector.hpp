@@ -15,9 +15,11 @@ class stream_connector_base
         stream_connector_base()
             : m_socket(m_io_service),
               m_timer(m_io_service),
-              m_connected(false)
+              m_connected(false),
+              m_last_connect_succeeded(false)
         {
         }
+
 
         virtual ~stream_connector_base()
         {
@@ -35,10 +37,14 @@ class stream_connector_base
 
             run_io(opt_ec);
             ec = *opt_ec;
-            if (ec)
+            if (ec) {
                 close_socket(false);
-            else
+                m_last_connect_succeeded = false;
+            }
+            else {
                 m_connected = true;
+                m_last_connect_succeeded = true;
+            }
         }
 
         void disconnect()
@@ -58,6 +64,11 @@ class stream_connector_base
         bool is_connected() const
         {
             return m_connected;
+        }
+
+        bool last_connect_succeeded() const
+        {
+            return m_last_connect_succeeded;
         }
 
         template<typename my_struct>
@@ -112,7 +123,7 @@ class stream_connector_base
         boost::asio::deadline_timer m_timer;
         boost::optional<boost::system::error_code> m_timer_ec;
 
-        bool m_connected;
+        bool m_connected, m_last_connect_succeeded;
 
         void set_ec(boost::optional<boost::system::error_code> &out, const boost::system::error_code &in)
         {
