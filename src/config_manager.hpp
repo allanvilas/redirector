@@ -49,6 +49,9 @@ class config_manager : private boost::noncopyable
         int get_syslog_access_logger_facility() const { return syslog_access_logger_facility_; }
         int get_syslog_access_logger_priority() const { return syslog_access_logger_priority_; }
 
+        size_t get_user_limit_count() const {return user_limit_count_; }
+        time_t get_user_limit_timeout() const {return user_limit_timeout_; }
+
     private:
         void parse_address(std::string &address, uint16_t &port_out, uint16_t default_port);
 
@@ -75,6 +78,9 @@ class config_manager : private boost::noncopyable
         access_logger_type_t access_logger_type_;
         std::string file_access_logger_path_;
         int syslog_access_logger_facility_, syslog_access_logger_priority_;
+
+        size_t user_limit_count_;
+        time_t user_limit_timeout_;
 };
 
 extern config_manager g_config_manager;

@@ -60,6 +60,9 @@ if(NOT NFI_INCLUDE_DIR OR NOT NFI_LIBRARY)
 endif(NOT NFI_INCLUDE_DIR OR NOT NFI_LIBRARY)
 set(ADDITIONAL_LIBRARIES ${ADDITIONAL_LIBRARIES} nfi)
 
+# Add librt used by boost/interprocess
+set(ADDITIONAL_LIBRARIES ${ADDITIONAL_LIBRARIES} rt)
+
 include_directories(${Boost_INCLUDE_DIRS}
                     ${Confuse_INCLUDE_DIRS}
                     ${Protobuf_INCLUDE_DIRS}
@@ -74,7 +77,7 @@ link_directories(/usr/lib
                  )
 
 set(REDIRECTOR_VERSION_STRING "${CPACK_PACKAGE_VERSION_MAJOR}.${CPACK_PACKAGE_VERSION_MINOR}.${CPACK_PACKAGE_VERSION_PATCH}")
-option(INTERFACE_USING_LOCAL_SOCKET "Use a local (Unix) socket instead of a TCP socket for the interface connection" OFF)
+option(INTERFACE_USING_LOCAL_SOCKET "Use a local (Unix) socket instead of a TCP socket for the interface connection" ON)
 
 option(LOG_NO_MATCH_CATEGORIES "Log the categories that don't match an access (not recommended)" OFF)
 
@@ -111,10 +114,12 @@ set(redirector_SOURCES
     logger.cpp
     main.cpp
     quota_manager.cpp
+    shared_memory_manager.cpp
     subnet.cpp
     subnet_lockdown_manager.cpp
     syslog_access_logger.cpp
-    )
+    user_limit.cpp
+    utip_client.cpp)
 
 set(redirector_HEADERS
     ${CMAKE_CURRENT_BINARY_DIR}/config.hpp
@@ -141,12 +146,15 @@ set(redirector_HEADERS
     logger.hpp
     processed_access.hpp
     quota_manager.hpp
+    shared_memory_manager.hpp
     stream_connector.hpp
     stream_interface_connector.hpp
     subnet.hpp
     subnet_lockdown_manager.hpp
     syslog_access_logger.hpp
+    timestamp.hpp
     tokenizer.hpp
+    user_limit.hpp
     utip_client.hpp
     utip_headers.hpp)
 
@@ -155,7 +163,15 @@ target_link_libraries(
     redirector
     ${Boost_LIBRARIES}
     ${Confuse_LIBRARIES}
+    ${Protobuf_LIBRARIES}
     ${pthread_LIBRARIES}
     ${ADDITIONAL_LIBRARIES} )
+
+add_custom_target(
+    pre_redirector
+    COMMAND touch ${CMAKE_CURRENT_SOURCE_DIR}/timestamp.hpp
+)
+
+add_dependencies(redirector pre_redirector)
 
 install(TARGETS redirector DESTINATION bin)

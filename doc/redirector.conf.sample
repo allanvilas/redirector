@@ -49,6 +49,20 @@ TrafficQuotas false
 TimeQuotas true
 
 ;
+; Number of simultaneous users allowed to make requests each time. An user
+; is considered online if they accessed the system within the last
+; "UserLimitTimeout" seconds. See below.
+; When "UserLimitCount" is zero, it will not check nor log the current users.
+;
+UserLimitCount 0
+
+;
+; Timeout in seconds for an IP to be an online user. After this time,
+; the user is no longer considered in the quota limit.
+;
+UserLimitTimeout 1000
+
+;
 ; BlockPage: URL of the block page. This URL will be redirected to the users
 ; that access blocked content. Some GET parameters will be appended to this
 ; URL, informing the blocked URL, the categories that matched and the reason

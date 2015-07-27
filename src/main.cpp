@@ -18,9 +18,12 @@
 #include "logger.hpp"
 #include "processed_access.hpp"
 #include "syslog_access_logger.hpp"
+#include "user_limit.hpp"
+
 
 static bool s_sig_hup = false;
 static bool s_sig_usr1 = false;
+static bool s_sig_int = false;
 
 static void sighup_handler(int sig)
 {
@@ -30,6 +33,11 @@ static void sighup_handler(int sig)
 static void sigusr1_handler(int sig)
 {
     s_sig_usr1 = true;
+}
+
+static void sigint_handler(int sig)
+{
+    s_sig_int = true;
 }
 
 static void show_usage(std::ostream &out)
@@ -64,6 +72,14 @@ int main(int argc, char **argv)
     std::string time_quota_db_file = DEFAULT_TIME_QUOTA_DATABASE_FILE;
     std::string log_file;
     bool parse_only = false;
+
+    // Handle destructors on SIGINT and SIGTERM
+    struct sigaction sa;
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_handler = sigint_handler;
+    sigfillset(&sa.sa_mask);
+    sigaction(SIGINT, &sa, NULL);
+    sigaction(SIGTERM, &sa, NULL);
 
     // Parse the command line arguments
     int c;
@@ -139,6 +155,11 @@ int main(int argc, char **argv)
     bool first = true;
     std::string line;
     do {
+        if (s_sig_int) {
+            LOGGER_LOG_INFO("Received SIGINT or SIGTERM, exiting.");
+            return EXIT_SUCCESS;
+        }
+
         if (!first) {
             if (s_sig_hup)
                 LOGGER_LOG_INFO("Received SIGHUP, reloading configuration");
@@ -155,6 +176,9 @@ int main(int argc, char **argv)
                 LOGGER_LOG_ERR("FATAL: Error loading %s: %s", config_file.c_str(), e.what());
                 return EXIT_FAILURE;
             }
+
+            // Load user limit configurations
+            g_user_limit.load();
 
             // Parse the rules file
             ruleset.reset(new content_ruleset);
