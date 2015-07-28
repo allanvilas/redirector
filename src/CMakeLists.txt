@@ -3,6 +3,10 @@ include(CheckIncludeFile)
 include(CheckIncludeFileCXX)
 include(CheckLibraryExists)
 
+# Compile to different vendors. Only enable one at a time with "cmake -D" option
+option(COMPILE_NETPROTECTION OFF)
+option(COMPILE_BLUEPEX OFF)
+
 
 if(CMAKE_COMPILER_IS_GNUCXX)
     if(EXISTS /usr/ports AND IS_DIRECTORY /usr/ports)
@@ -35,22 +39,27 @@ endif(LIBPTHREAD_EXISTS)
 find_package(PkgConfig)
 pkg_check_modules(Confuse REQUIRED libconfuse)
 
-find_program(PROTOC_EXECUTABLE NAMES protoc PATHS /usr/bin /usr/local/bin /home/ubuntu/openwrt/trunk/staging_dir/host/bin DOC "Protobuf compiler executable")
-if(NOT PROTOC_EXECUTABLE)
-    message(FATAL_ERROR "Failed to locate the protoc compiler")
-endif(NOT PROTOC_EXECUTABLE)
-mark_as_advanced(PROTOC_EXECUTABLE)
+# Protubuf
+if(NOT COMPILE_NETPROTECTION)
+    pkg_check_modules(Protobuf REQUIRED protobuf)
 
-set(PROTOBUF_FILES utip.proto)
-foreach(name ${PROTOBUF_FILES})
-    get_filename_component(noext ${name} NAME_WE)
-    add_custom_command(
-        OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/${noext}.pb.cc" "${CMAKE_CURRENT_BINARY_DIR}/${noext}.pb.h"
-        DEPENDS ${name}
-        COMMAND ${PROTOC_EXECUTABLE} --cpp_out=${CMAKE_CURRENT_BINARY_DIR} ${name}
-        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-        COMMENT "Compiling ${name}")
-endforeach(name)
+    find_program(PROTOC_EXECUTABLE NAMES protoc PATHS /usr/bin /usr/local/bin /home/ubuntu/openwrt/trunk/staging_dir/host/bin DOC "Protobuf compiler executable")
+    if(NOT PROTOC_EXECUTABLE)
+        message(FATAL_ERROR "Failed to locate the protoc compiler")
+    endif(NOT PROTOC_EXECUTABLE)
+    mark_as_advanced(PROTOC_EXECUTABLE)
+
+    set(PROTOBUF_FILES utip.proto)
+    foreach(name ${PROTOBUF_FILES})
+        get_filename_component(noext ${name} NAME_WE)
+        add_custom_command(
+            OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/${noext}.pb.cc" "${CMAKE_CURRENT_BINARY_DIR}/${noext}.pb.h"
+            DEPENDS ${name}
+            COMMAND ${PROTOC_EXECUTABLE} --cpp_out=${CMAKE_CURRENT_BINARY_DIR} ${name}
+            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+            COMMENT "Compiling ${name}")
+    endforeach(name)
+endif(NOT COMPILE_NETPROTECTION)
 
 # Find libnfi
 find_path(NFI_INCLUDE_DIR libnfi/ContentList.h /usr/include /usr/local/include)
@@ -65,19 +74,27 @@ set(ADDITIONAL_LIBRARIES ${ADDITIONAL_LIBRARIES} rt)
 
 include_directories(${Boost_INCLUDE_DIRS}
                     ${Confuse_INCLUDE_DIRS}
-                    ${Protobuf_INCLUDE_DIRS}
                     ${NFI_INCLUDE_DIR}
                     ${CMAKE_CURRENT_SOURCE_DIR}
                     ${CMAKE_CURRENT_BINARY_DIR})
 
+if(NOT COMPILE_NETPROTECTION)
+    include_directories(${Protobuf_INCLUDE_DIRS})
+endif(NOT COMPILE_NETPROTECTION)
+
+
 link_directories(/usr/lib
                  /usr/local/lib
                  ${Boost_LIBRARY_DIRS}
-                 ${Confuse_LIBRARY_DIRS}
-                 )
+                 ${Confuse_LIBRARY_DIRS})
+
+if(NOT COMPILE_NETPROTECTION)
+    link_directories(${LINK_DIRECTORIES} ${Protobuf_LIBRARY_DIRS})
+endif(NOT COMPILE_NETPROTECTION)
+
 
 set(REDIRECTOR_VERSION_STRING "${CPACK_PACKAGE_VERSION_MAJOR}.${CPACK_PACKAGE_VERSION_MINOR}.${CPACK_PACKAGE_VERSION_PATCH}")
-option(INTERFACE_USING_LOCAL_SOCKET "Use a local (Unix) socket instead of a TCP socket for the interface connection" ON)
+option(INTERFACE_USING_LOCAL_SOCKET "Use a local (Unix) socket instead of a TCP socket for the interface connection" OFF)
 
 option(LOG_NO_MATCH_CATEGORIES "Log the categories that don't match an access (not recommended)" OFF)
 
@@ -118,8 +135,7 @@ set(redirector_SOURCES
     subnet.cpp
     subnet_lockdown_manager.cpp
     syslog_access_logger.cpp
-    user_limit.cpp
-    utip_client.cpp)
+    user_limit.cpp)
 
 set(redirector_HEADERS
     ${CMAKE_CURRENT_BINARY_DIR}/config.hpp
@@ -154,9 +170,31 @@ set(redirector_HEADERS
     syslog_access_logger.hpp
     timestamp.hpp
     tokenizer.hpp
-    user_limit.hpp
-    utip_client.hpp
-    utip_headers.hpp)
+    user_limit.hpp)
+
+
+if(COMPILE_NETPROTECTION)
+    message(STATUS "Compiling Redirector [NetProtection]")
+
+else(COMPILE_NETPROTECTION)
+    message(STATUS "Compiling Redirector [Default]")
+    set(redirector_SOURCES
+        ${redirector_SOURCES}
+        ${CMAKE_CURRENT_BINARY_DIR}/utip.pb.cc
+        utip_client.cpp)
+
+    set(redirector_HEADERS
+        ${redirector_HEADERS}
+        ${CMAKE_CURRENT_BINARY_DIR}/utip.pb.h
+        utip_client.hpp
+        utip_headers.hpp)
+
+endif(COMPILE_NETPROTECTION)
+
+
+if(COMPILE_NETPROTECTION)
+    unset(Protobuf_LIBRARIES)
+endif(COMPILE_NETPROTECTION)
 
 add_executable(redirector ${redirector_SOURCES} ${redirector_HEADERS})
 target_link_libraries(
@@ -166,6 +204,7 @@ target_link_libraries(
     ${Protobuf_LIBRARIES}
     ${pthread_LIBRARIES}
     ${ADDITIONAL_LIBRARIES} )
+
 
 add_custom_target(
     pre_redirector

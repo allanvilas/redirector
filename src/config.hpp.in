@@ -1,6 +1,8 @@
 #ifndef CONFIG_HPP
 #define CONFIG_HPP
 
+#cmakedefine COMPILE_NETPROTECTION
+
 #cmakedefine HAVE_GETOPT_H
 #cmakedefine HAVE_BOOST_THREAD_LOCK_GUARD_HPP
 
@@ -20,7 +22,11 @@
 #define DEFAULT_LOG_FILE LOCALSTATEDIR "/log/netfilter.log"
 #define DEFAULT_LOCAL_LIST_DIR "/etc"
 
-#define DEFAULT_TIMEOUT_SECS 2
+#ifdef COMPILE_NETPROTECTION
+    #define DEFAULT_TIMEOUT_SECS 2
+#else
+    #define DEFAULT_TIMEOUT_SECS 10
+#endif
 
 #define REDIRECTOR_VERSION_STRING "@REDIRECTOR_VERSION_STRING@"
 #define REDIRECTOR_SYSLOG_IDENT "redirector"
