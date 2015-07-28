@@ -295,8 +295,7 @@ void content_ruleset::evaluate(processed_access &pa)
 
         case query_result::ERROR_COMMUNICATION:
         case query_result::ERROR_GENERAL:
-            //send_error_page(pa);
-            send_allowed();
+            send_error_page(pa);
             break;
 
         default:
