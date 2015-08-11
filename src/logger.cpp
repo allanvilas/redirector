@@ -39,3 +39,4 @@ void logger::log_##suffix(const char *fmt, ...) \
 declare_log_fn(info, LOG_NOTICE)
 declare_log_fn(warn, LOG_WARNING)
 declare_log_fn(error, LOG_ERR)
+declare_log_fn(debug, LOG_DEBUG)

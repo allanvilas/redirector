@@ -73,6 +73,8 @@ int main(int argc, char **argv)
     std::string log_file;
     bool parse_only = false;
 
+    LOGGER_LOG_DEBUG("<debug> Startup");
+
     // Handle destructors on SIGINT and SIGTERM
     struct sigaction sa;
     memset(&sa, 0, sizeof(sa));
@@ -80,6 +82,8 @@ int main(int argc, char **argv)
     sigfillset(&sa.sa_mask);
     sigaction(SIGINT, &sa, NULL);
     sigaction(SIGTERM, &sa, NULL);
+
+    LOGGER_LOG_DEBUG("<debug> Post sigint/sigterm handle");
 
     // Parse the command line arguments
     int c;
@@ -136,6 +140,8 @@ int main(int argc, char **argv)
         }
     }
 
+    LOGGER_LOG_DEBUG("<debug> After command line load");
+
     // If we are in parse only mode, check if the rules file is valid
     if (parse_only) {
         try {
@@ -167,6 +173,7 @@ int main(int argc, char **argv)
                 LOGGER_LOG_INFO("Received SIGUSR1, reloading quota databases");
         }
 
+        LOGGER_LOG_DEBUG("<debug> Before config load");
         if (first || s_sig_hup) {
             // Parse the config file
             try {
@@ -222,6 +229,7 @@ int main(int argc, char **argv)
             }
         }
 
+        LOGGER_LOG_DEBUG("<debug> Config manager set quotas");
         // Load the traffic quota database
         if (g_config_manager.is_using_traffic_quotas()) {
             try {
@@ -280,6 +288,7 @@ int main(int argc, char **argv)
             }
         }
 
+        LOGGER_LOG_DEBUG("<debug> Before first new line");
         // Process a line fetched from the standard input or one that we saved
         // the last time we fetched a line but had to reconfigure
         while (!line.empty() || std::getline(std::cin, line)) {

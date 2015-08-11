@@ -83,6 +83,7 @@ shared_memory_manager::~shared_memory_manager() {
         cleanup_required = true;
     }
     delete control_segment_;
+    LOGGER_LOG_DEBUG("<debug> Shared memory cleanup complete");
 }
 
 
