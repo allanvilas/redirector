@@ -5,6 +5,7 @@
 SET(CMAKE_SYSTEM_NAME Linux)
 SET(CMAKE_SYSTEM_VERSION 1)
 SET(COMPILE_NETPROTECTION ON)
+SET(USER_LIMIT OFF)
 
 #compiler
 # toolchain-mips_gcc-4.5-linaro_uClibc-0.9.32

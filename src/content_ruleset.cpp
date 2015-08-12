@@ -188,11 +188,14 @@ void content_ruleset::evaluate(processed_access &pa)
 {
     // Check user limit with ip address
     std::string ip = pa.get_src_address().to_string();
+
+#ifdef ENABLE_USER_LIMIT
     if (!g_user_limit.insert(ip)){
         query_result qr(query_result::BLOCKED_USER_LIMIT_COUNT);
         send_block_page(pa, qr);
         return;
     }
+#endif
 
     // Check the skipped prefixes
     BOOST_FOREACH(const std::string &prefix, g_config_manager.get_skipped_prefixes()) {

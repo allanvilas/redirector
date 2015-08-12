@@ -184,8 +184,10 @@ int main(int argc, char **argv)
                 return EXIT_FAILURE;
             }
 
+            #ifdef ENABLE_USER_LIMIT
             // Load user limit configurations
             g_user_limit.load();
+            #endif
 
             // Parse the rules file
             ruleset.reset(new content_ruleset);
