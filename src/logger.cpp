@@ -2,11 +2,6 @@
 #include <syslog.h>
 
 #include "config.hpp"
-
-#ifdef HAVE_BOOST_THREAD_LOCK_GUARD_HPP
-# include <boost/thread/lock_guard.hpp>
-#endif
-
 #include "logger.hpp"
 
 logger g_logger;
@@ -23,7 +18,7 @@ logger::~logger()
 
 inline void logger::log(int level, const char *fmt, va_list ap)
 {
-    boost::lock_guard<boost::mutex> lock(mutex_);
+    boost::mutex::scoped_lock lock(mutex_);
     vsyslog(level, fmt, ap);
 }
 
