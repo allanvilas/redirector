@@ -5,6 +5,7 @@ Dependências:
 - libconfuse
 - libprotobuf (e compiler protoc)
 - pkg-config
+- libnfi
 
 Compile for OpenWRT
 - Similar to https://wiki.projectmeshnet.org/Build_for_OpenWRT
@@ -17,9 +18,11 @@ export PATH=/home/netfilter/openwrt-metarouter/trunk/staging_dir/host/bin/:$PATH
 cd /home/netfilter/openwrt-metarouter/trunk/netfilter/redirector/buildOpenWRT
 cmake -DCMAKE_TOOLCHAIN_FILE=./Toolchain.cmake ..
 
-
+When compiling with the Toolchain, "libnfi.a" must be available at "${target}/lib/libnfi" or "${target}/usr/lib/libnfi".
+Libnfi headers must be available at "${target}/usr/include/libnfi"
 
 Important DEFINE option
 LOG_MILISECONDS -> Log will have milisecond resolution
 LOCAL_WHITE_BLACKLISTS -> Will have local white and blacklists
 ARPDATABASE -> Will use arp entries instead of utip as username
+USER_LIMIT -> Enable shared memory and simultaneous users control
