@@ -8,7 +8,13 @@
 #define LOGGER_LOG_INFO(...) g_logger.log_info(__VA_ARGS__)
 #define LOGGER_LOG_WARN(...) g_logger.log_warn(__VA_ARGS__)
 #define LOGGER_LOG_ERR(...) g_logger.log_error(__VA_ARGS__)
+
+#ifndef NDEBUG
 #define LOGGER_LOG_DEBUG(...) g_logger.log_debug(__VA_ARGS__)
+#else
+#define LOGGER_LOG_DEBUG(...) {}
+#endif
+
 
 
 class logger : private boost::noncopyable

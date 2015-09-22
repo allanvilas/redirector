@@ -11,6 +11,17 @@ option(INTERFACE_USING_LOCAL_SOCKET "Use a local (Unix) socket instead of a TCP 
 option(LOG_NO_MATCH_CATEGORIES "Log the categories that don't match an access (not recommended)" OFF)
 option(USER_LIMIT "Enable shared memory and user limit" ON)
 
+# Cmake debug / release flag
+message("CMAKE_BUILD_TYPE = ${CMAKE_BUILD_TYPE}")
+if(CMAKE_BUILD_TYPE MATCHES Debug)
+    set(NDEBUG OFF)
+    message("[Debug mode]")
+else(CMAKE_BUILD_TYPE MATCHES Debug)
+    set(NDEBUG ON)
+    message("[Release mode]")
+endif(CMAKE_BUILD_TYPE MATCHES Debug)
+
+
 # Compiler flags
 if(CMAKE_COMPILER_IS_GNUCXX)
     if(EXISTS /usr/ports AND IS_DIRECTORY /usr/ports)
