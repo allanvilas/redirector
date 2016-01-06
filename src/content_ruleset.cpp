@@ -270,6 +270,13 @@ void content_ruleset::evaluate(processed_access &pa)
         qr.configure(query_result::ERROR_COMMUNICATION);
     }
 
+    // The user should be able to configure this to block access on communication error.
+    // This was created for Netprotection.
+    if (qr.result() == query_result::ERROR_COMMUNICATION) {
+        qr.configure(query_result::ALLOWED_ON_ERROR_COMMUNICATION);
+    }
+
+
 #ifdef LOCAL_WHITE_BLACKLISTS
     locallists_.checklocal(pa.get_url(), *rule, qr);
 #endif
@@ -280,6 +287,7 @@ void content_ruleset::evaluate(processed_access &pa)
         case query_result::ALLOWED_WHITELIST:
         case query_result::ALLOWED_CUSTOM_LIST:
         case query_result::ALLOWED_ALL_ALLOWED:
+        case query_result::ALLOWED_ON_ERROR_COMMUNICATION:
             g_access_logger->log(pa, qr);
             send_allowed();
             break;

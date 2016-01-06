@@ -41,8 +41,9 @@ void interface_client::check(const std::string &url, const content_rule &rule, q
         m_did_set_endpoints = true;
     }
 
-    if (g_config_manager.is_using_remote_iface())
+    if (g_config_manager.is_using_remote_iface()) {
         m_remote_interface->check(url, rule, qr);
+    }
 
     // Retry exatcly once (on network error) if last connection to interface succeeded.
     // Sometimes the connection just goes idle and there's no need to send an error.

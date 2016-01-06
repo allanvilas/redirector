@@ -15,6 +15,7 @@ class query_result
             ALLOWED_WHITELIST,
             ALLOWED_CUSTOM_LIST,
             ALLOWED_ALL_ALLOWED,
+            ALLOWED_ON_ERROR_COMMUNICATION,
 
             BLOCKED_MATCH = 1000,
             BLOCKED_BLACKLIST,
