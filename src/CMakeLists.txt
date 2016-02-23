@@ -38,6 +38,8 @@ find_package(Boost 1.42.0 COMPONENTS system thread REQUIRED)
 
 include_directories(${Boost_INCLUDE_DIRS})
 CHECK_INCLUDE_FILE_CXX(boost/thread/lock_guard.hpp HAVE_BOOST_THREAD_LOCK_GUARD_HPP)
+message(STATUS "Boost")
+message(STATUS ${HAVE_BOOST_THREAD_LOCK_GUARD_HPP})
 
 # getopt
 CHECK_INCLUDE_FILE(getopt.h HAVE_GETOPT_H)

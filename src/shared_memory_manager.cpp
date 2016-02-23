@@ -74,7 +74,7 @@ shared_memory_manager::~shared_memory_manager() {
     } else {
         activate_cleanup = true;
     }
-    LOGGER_LOG_INFO("<info> Cleaning up. Process counter: %d", proc_manager_->process_counter);
+    //LOGGER_LOG_INFO("<info> Cleaning up. Process counter: %d", proc_manager_->process_counter);
     delete segment_;
 
     if (activate_cleanup && control_segment_ && control_memory_lock_) {
@@ -83,7 +83,7 @@ shared_memory_manager::~shared_memory_manager() {
         cleanup_required = true;
     }
     delete control_segment_;
-    LOGGER_LOG_DEBUG("<debug> Shared memory cleanup complete");
+    //LOGGER_LOG_DEBUG("<debug> Shared memory cleanup complete");
 }
 
 
