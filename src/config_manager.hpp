@@ -25,6 +25,8 @@ class config_manager : private boost::noncopyable
         uint16_t get_local_iface_port() const { return local_iface_port_; }
 #endif
         uint16_t get_remote_iface_port() const { return remote_iface_port_; }
+    
+        int get_instance_id () const { return instance_id_; }
 
         const std::string &get_block_page() const { return block_page_; }
         const std::string &get_license_page() const { return license_page_; }
@@ -40,7 +42,7 @@ class config_manager : private boost::noncopyable
         bool is_using_traffic_quotas() const { return using_traffic_quotas_; }
         bool is_using_time_quotas() const { return using_time_quotas_; }
         bool is_using_remote_iface() const { return using_remote_iface_; }
-	bool is_using_extra_info_block_page() const { return using_extra_info_block_page_; };
+        bool is_using_extra_info_block_page() const { return using_extra_info_block_page_; };
 
         const std::list<std::string> &get_skipped_prefixes() const { return skipped_prefixes_; }
 
@@ -62,7 +64,9 @@ class config_manager : private boost::noncopyable
 
         std::string local_iface_addr_, remote_iface_addr_, utip_addr_;
         std::string extra_info_block_page_;
-        
+    
+        int instance_id_;
+    
 #ifndef INTERFACE_USING_LOCAL_SOCKET
         uint16_t local_iface_port_;
 #endif

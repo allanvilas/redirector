@@ -147,6 +147,7 @@ inline void content_ruleset::send_block_page(const processed_access &pa, const q
     page += "&reason=" + boost::lexical_cast<std::string>(qr.result());
     page += "&user=" + pa.get_src_user();
     page += "&ip=" + pa.get_src_address().to_string();
+    page += "&instance_id=" + boost::lexical_cast<std::string>(g_config_manager.get_instance_id());
 
     // Add the matched indices
     page += "&match=";

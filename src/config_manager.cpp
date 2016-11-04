@@ -86,6 +86,11 @@ void config_manager::load(const std::string &filename)
         LOGGER_LOG_WARN("The error page was not defined, using the block page");
         error_page_ = block_page_;
     }
+    
+    // Instance ID
+    if (!cr.get<int>(instance_id_,"instance_id")) {
+        instance_id_ = 0;
+    }
 
     // SkippedPrefixes
     std::string prefixes;

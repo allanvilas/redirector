@@ -4,6 +4,7 @@
 #include "access_logger.hpp"
 #include "processed_access.hpp"
 #include "query_result.hpp"
+#include "config_manager.hpp"
 
 access_logger *g_access_logger;
 
@@ -35,6 +36,8 @@ void access_logger::log(const processed_access &pa, const query_result &qr)
     oss << ' ' << pa.get_src_address().to_string() << ' '
       << (pa.get_src_user().empty() ? "-" : pa.get_src_user()) << ' '
       << (pa.get_matched_group().empty() ? "-" : pa.get_matched_group());
+    
+    oss << g_config_manager.get_instance_id();
 
     log_string(oss.str());
 }
