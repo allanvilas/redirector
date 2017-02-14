@@ -37,7 +37,7 @@ void access_logger::log(const processed_access &pa, const query_result &qr)
       << (pa.get_src_user().empty() ? "-" : pa.get_src_user()) << ' '
       << (pa.get_matched_group().empty() ? "-" : pa.get_matched_group());
     
-    oss << g_config_manager.get_instance_id();
+    oss << ' ' << g_config_manager.get_instance_id();
 
     log_string(oss.str());
 }
