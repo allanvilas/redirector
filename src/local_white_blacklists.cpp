@@ -29,18 +29,24 @@ void local_white_blacklists::checklocal (const std::string &url, const content_r
     const interface_categories &bcats = rule.get_base_cats();
     std::string urlUpper = url;
     boost::to_upper(urlUpper);
-    if (bcats.is_blacklist_set()) {
-        if (m_localblacklist->find(urlUpper.c_str(), urlUpper.length())) {
-            qr.configure(query_result::BLOCKED_BLACKLIST);
-            return;
-        }
-    }
+
+    // Check whitelist first and then blacklist
+    // This way we can produce the behavior of blocking everything but some sites
+    //
     if (bcats.is_whitelist_set()) {
         if (m_localwhitelist->find(urlUpper.c_str(), urlUpper.length())) {
             qr.configure(query_result::ALLOWED_WHITELIST);
             return;
         }
     }
+
+    if (bcats.is_blacklist_set()) {
+        if (m_localblacklist->find(urlUpper.c_str(), urlUpper.length())) {
+            qr.configure(query_result::BLOCKED_BLACKLIST);
+            return;
+        }
+    }
+
 }
 
 
