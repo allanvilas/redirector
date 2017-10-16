@@ -97,6 +97,11 @@ void config_manager::load(const std::string &filename)
     cr.get<std::string>(prefixes, "skippedprefixes");
     tokenizer::tokenize(prefixes, skipped_prefixes_);
 
+    // SkippedDomains
+    std::string domains;
+    cr.get<std::string>(domains, "skippeddomains");
+    tokenizer::tokenize(domains, skipped_domains_);
+
     // AccessLogger
     std::string logger_str;
     cr.get<std::string>(logger_str, "accesslogger");

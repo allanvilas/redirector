@@ -45,6 +45,7 @@ class config_manager : private boost::noncopyable
         bool is_using_extra_info_block_page() const { return using_extra_info_block_page_; };
 
         const std::list<std::string> &get_skipped_prefixes() const { return skipped_prefixes_; }
+        const std::list<std::string> &get_skipped_domains() const { return skipped_domains_; }
 
         access_logger_type_t get_access_logger_type() const { return access_logger_type_; }
         const std::string &get_file_access_logger_path() const { return file_access_logger_path_; }
@@ -78,6 +79,8 @@ class config_manager : private boost::noncopyable
         std::string local_list_dir_;
 #endif
         std::list<std::string> skipped_prefixes_;
+        std::list<std::string> skipped_domains_;
+
 
         access_logger_type_t access_logger_type_;
         std::string file_access_logger_path_;

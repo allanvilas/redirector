@@ -4,7 +4,7 @@ include(CheckIncludeFileCXX)
 include(CheckLibraryExists)
 
 # Compile to different vendors. Only enable one at a time with "cmake -D" option
-option(COMPILE_NETPROTECTION OFF)
+option(COMPILE_NETPROTECTION ON)
 option(COMPILE_BLUEPEX OFF)
 
 option(INTERFACE_USING_LOCAL_SOCKET "Use a local (Unix) socket instead of a TCP socket for the interface connection" OFF)
@@ -180,7 +180,7 @@ set(redirector_HEADERS
     subnet_lockdown_manager.hpp
     syslog_access_logger.hpp
     timestamp.hpp
-    tokenizer.hpp)
+    tokenizer.hpp match_glob_pattern.cpp)
 
 
 if(COMPILE_NETPROTECTION)

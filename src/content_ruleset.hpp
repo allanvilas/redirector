@@ -63,6 +63,7 @@ class content_ruleset : private boost::noncopyable
         void send_block_page(const processed_access &pa, const query_result &qr);
         void send_license_page(const processed_access &pa);
         void send_error_page(const processed_access &pa);
+        bool match_domain_name(const std::string url, const std::string domain);
 };
 
 #endif

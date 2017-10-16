@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <iostream>
 #include <list>
+#include <regex>
 #include <string>
 #include <stdexcept>
 #include <unistd.h>
@@ -20,6 +21,8 @@
 #include "utip_client.hpp"
 #include "arpDatabase.hpp"
 #include "user_limit.hpp"
+
+extern bool matchGlobPattern(const char *target, const char *pattern);
 
 content_ruleset::content_ruleset()
 {
@@ -185,6 +188,12 @@ const content_rule *content_ruleset::find_rule(processed_access &pa)
     return NULL;
 }
 
+bool content_ruleset::match_domain_name(const std::string url, const std::string domain)
+{
+    std::string wildcard_domain = "*" + domain + "/*";
+    return matchGlobPattern(url.c_str(), domain.c_str());
+}
+
 void content_ruleset::evaluate(processed_access &pa)
 {
     // Check user limit with ip address
@@ -200,10 +209,18 @@ void content_ruleset::evaluate(processed_access &pa)
 
     // Check the skipped prefixes
     BOOST_FOREACH(const std::string &prefix, g_config_manager.get_skipped_prefixes()) {
-        if (boost::algorithm::starts_with(pa.get_url(), prefix)) {
+        if (match_domain_name(pa.get_url(), prefix)) {
             send_allowed();
             return;
         }
+    }
+
+    // Check the skipped domains
+    BOOST_FOREACH(const std::string &domain, g_config_manager.get_skipped_domains()) {
+         if (boost::algorithm::ends_with(pa.get_url(), domain)) {
+             send_allowed();
+             return;
+         }
     }
 #ifndef ARPDATABASE
     // If there's no source user, try to resolve it with utip
