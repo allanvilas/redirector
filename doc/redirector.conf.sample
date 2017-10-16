@@ -101,6 +101,16 @@ ErrorPage http://192.168.0.1/error.php
 ;
 SkippedPrefixes http://192.168.0.1/ http://10.0.0.
 
+
+;
+; SkippedDomains: domains  that won't be filtered at all, even when
+; NetFilter is in an error state or has license issues. This is meant to be
+; used only to prevent the block, license or error pages from being blocked by
+; the content rules or any other internal problem. Separate the domain with
+; a space.
+;
+SkippedDomains netprotection.net netprotection.com.br
+
 ;
 ; AccessLogger: Type of access logger to be instantiated. If "file", an access
 ; logger that writes to files will be instantiated. If set to "syslog", access
