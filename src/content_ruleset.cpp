@@ -6,7 +6,6 @@
 #include <cstdio>
 #include <iostream>
 #include <list>
-#include <regex>
 #include <string>
 #include <stdexcept>
 #include <unistd.h>
