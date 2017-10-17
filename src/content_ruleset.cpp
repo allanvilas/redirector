@@ -190,7 +190,7 @@ const content_rule *content_ruleset::find_rule(processed_access &pa)
 bool content_ruleset::match_domain_name(const std::string url, const std::string domain)
 {
     std::string wildcard_domain = "*" + domain + "/*";
-    return matchGlobPattern(url.c_str(), domain.c_str());
+    return matchGlobPattern(url.c_str(), wildcard_domain.c_str());
 }
 
 void content_ruleset::evaluate(processed_access &pa)
@@ -207,8 +207,9 @@ void content_ruleset::evaluate(processed_access &pa)
 #endif
 
     // Check the skipped prefixes
+
     BOOST_FOREACH(const std::string &prefix, g_config_manager.get_skipped_prefixes()) {
-        if (match_domain_name(pa.get_url(), prefix)) {
+        if (boost::algorithm::starts_with(pa.get_url(), prefix)) {
             send_allowed();
             return;
         }
@@ -216,7 +217,7 @@ void content_ruleset::evaluate(processed_access &pa)
 
     // Check the skipped domains
     BOOST_FOREACH(const std::string &domain, g_config_manager.get_skipped_domains()) {
-         if (boost::algorithm::ends_with(pa.get_url(), domain)) {
+         if (match_domain_name(pa.get_url(), domain)) {
              send_allowed();
              return;
          }

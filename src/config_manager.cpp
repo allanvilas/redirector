@@ -3,6 +3,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <syslog.h>
+#include <iostream>
 
 #include "config_manager.hpp"
 #include "config_reader.hpp"
