@@ -4,11 +4,11 @@ include(CheckIncludeFileCXX)
 include(CheckLibraryExists)
 
 # Compile to different vendors. Only enable one at a time with "cmake -D" option
-option(COMPILE_NETPROTECTION ON)
-option(COMPILE_BLUEPEX OFF)
+option(COMPILE_NETPROTECTION OFF)
+option(COMPILE_BLUEPEX ON)
 
-option(INTERFACE_USING_LOCAL_SOCKET "Use a local (Unix) socket instead of a TCP socket for the interface connection" OFF)
-option(LOG_NO_MATCH_CATEGORIES "Log the categories that don't match an access (not recommended)" OFF)
+option(INTERFACE_USING_LOCAL_SOCKET "Use a local (Unix) socket instead of a TCP socket for the interface connection" ON)
+option(LOG_NO_MATCH_CATEGORIES "Log the categories that don't match an access (not recommended)" ON)
 option(USER_LIMIT "Enable shared memory and user limit" ON)
 
 # Cmake debug / release flag

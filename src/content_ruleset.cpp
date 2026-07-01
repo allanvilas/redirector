@@ -44,11 +44,11 @@ content_ruleset::~content_ruleset()
 void content_ruleset::load(const std::string &filename)
 {
     static cfg_opt_t match_opts[] = {
-        CPP_CFG_STR("ip", NULL, CFGF_NODEFAULT),
-        CPP_CFG_STR("subnet", NULL, CFGF_NODEFAULT),
-        CPP_CFG_STR("range", NULL, CFGF_NODEFAULT),
-        CPP_CFG_STR("user", NULL, CFGF_NODEFAULT),
-        CPP_CFG_STR("group", NULL, CFGF_NODEFAULT),
+        CPP_CFG_STR("ip", 0, CFGF_NODEFAULT),
+        CPP_CFG_STR("subnet", 0, CFGF_NODEFAULT),
+        CPP_CFG_STR("range", 0, CFGF_NODEFAULT),
+        CPP_CFG_STR("user", 0, CFGF_NODEFAULT),
+        CPP_CFG_STR("group", 0, CFGF_NODEFAULT),
         CFG_END()
     };
 

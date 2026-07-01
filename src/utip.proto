@@ -1,15 +1,18 @@
+syntax = "proto3";
+
 enum ResponseStatus {
+    UNKNOWN = 0;
     ResponseStatusOK = 1;
     ResponseStatusError = 2;
 }
 
 message QueryRequest {
-    required bool wants_groups = 1;
+    bool wants_groups = 1;
     repeated uint32 address = 2;
 }
 
 message QueryResponse {
-    required ResponseStatus status = 1;
+    ResponseStatus status = 1;
     repeated string user = 2;
     repeated string group = 3;
 }

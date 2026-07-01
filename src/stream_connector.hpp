@@ -6,6 +6,7 @@
 #include <boost/asio.hpp>
 #include <boost/bind.hpp>
 #include <boost/optional.hpp>
+#include <boost/array.hpp>
 #include <cassert>
 
 template<typename protocol_type, size_t buffer_size, int timeout_secs>
